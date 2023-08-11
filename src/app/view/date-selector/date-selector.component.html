@@ -1,0 +1,21 @@
+<div class="flex">
+    <div class="mr-5">
+      <label class="mr-5">Report Date:</label>
+      <p-calendar [(ngModel)]="this.firstDate" [showIcon]="true" inputId="icon">
+      </p-calendar>
+    </div>
+    <p-toggleButton
+      onLabel="Comparing with:"
+      offLabel="Comparing with:"
+      onIcon="pi pi-check"
+      offIcon="pi pi-times"
+      [styleClass]="compareDate ? 'toggleButtonChecked' : 'toggleButtonUnchecked'"
+      [(ngModel)]="compareDate"
+      (onChange)="toggleCompare()"
+    >
+    </p-toggleButton>
+    <div class="ml-5">
+      <p-calendar [(ngModel)]="this.secondDate" [showIcon]="true" inputId="icon"></p-calendar>
+    </div>
+  </div>
+  

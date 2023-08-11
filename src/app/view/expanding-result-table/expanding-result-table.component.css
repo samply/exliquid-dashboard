@@ -1,0 +1,33 @@
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+/* .exl-dashboard-datatable-wrapper ::ng-deep .p-datatable-wrapper::-webkit-scrollbar { */
+  /* display: none; */
+/* } */
+
+/* Hide scrollbar for IE, Edge and Firefox  */
+/* .exl-dashboard-datatable-wrapper ::ng-deep .p-datatable-wrapper {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+} */
+.exl-dashboard-datatable-wrapper ::ng-deep .p-datatable {
+    box-shadow: 0px 0px 5px 5px rgba(217,217,217,1);
+  }
+  
+  th {
+    width: 12rem;
+  }
+  
+  .diff-content {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+  }
+  
+  .green {
+    color: green;
+  }
+  
+  .red {
+    color: red;
+  }
+  

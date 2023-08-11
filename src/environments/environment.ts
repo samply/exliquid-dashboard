@@ -3,26 +3,21 @@
 // The list of file replacements can be found in `angular.json`.
 
 import {
-  diagnosisMeasure,
-  LensConfig,
-  medicationStatementsMeasure,
-  patientsMeasure,
-  proceduresMeasure,
-  specimenMeasure,
+  LensConfig
 } from '@samply/lens-core';
 import { Blaze } from '@samply/lens-core/cql';
+import { exliquid, exliquid2 } from 'src/assets/measures';
 
 export const environment = {
   production: false,
   lensConfig: new LensConfig(
     [new Blaze('blaze', new URL('http://localhost:8080'))],
     [
-      patientsMeasure,
-      diagnosisMeasure,
-      specimenMeasure,
-      proceduresMeasure,
-      medicationStatementsMeasure,
-    ]
+      exliquid,
+      exliquid2
+    ],
+    false,
+    "EXLIQUID_STRAT_DEF_IN_INITIAL_POPULATION"
   ),
 };
 

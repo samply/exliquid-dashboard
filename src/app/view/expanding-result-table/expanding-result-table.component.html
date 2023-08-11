@@ -1,0 +1,192 @@
+<div class="exl-dashboard-datatable-wrapper flex align-items-center justify-content-center pt-4">
+    <!-- scrollHeight: site-header (+ margin) + site-footer (+ margin) + table padding top -->
+    <p-table [value]="reports" [scrollable]="true" scrollHeight="calc(100vh - 22.5rem)" rowExpandMode="singel"
+      dataKey="site" rowGroupMode="subheader">
+      <ng-template pTemplate="caption">
+        <div class="flex align-items-center justify-content-between">
+          <div class="flex">
+            <div class="mr-5 ml-2">
+              <app-diagnosis-filter></app-diagnosis-filter>
+            </div>
+            <app-date-selector (toggleCompareData)="toggleCompareData($event)"></app-date-selector>
+          </div>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="width: 1rem"></th>
+          <th pSortableColumn="site">Site <p-sortIcon field="site"></p-sortIcon></th>
+          <th pSortableColumn="diagnosis" class="text-center">Diagnosis <p-badge [value]="diagnosis.toString()"></p-badge><p-sortIcon
+              field="diagnosis"></p-sortIcon></th>
+          <th pSortableColumn="patient" class="text-center">Patient <p-badge [value]="patients.toString()"></p-badge><p-sortIcon
+              field="patient"></p-sortIcon></th>
+          <th pSortableColumn="samples" class="text-center">Samples <p-badge [value]="samples.toString()"></p-badge><p-sortIcon
+              field="samples"></p-sortIcon></th>
+          <th pSortableColumn="plasma" class="text-center">Plasma <p-badge [value]="plasma.toString()"></p-badge><p-sortIcon
+              field="plasma"></p-sortIcon></th>
+          <th pSortableColumn="pbmc" class="text-center">PBMC <p-badge [value]="pbmc.toString()"></p-badge><p-sortIcon
+              field="pbmc"></p-sortIcon></th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-report let-expanded="expanded">
+        <tr pRowGroupHeader>
+          <td>
+            <div *ngIf="report.detail.length > 0"> <button type="button" pButton [pRowToggler]="report" pRipple
+                class="p-button-text p-button-rounded p-button-plain"
+                [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"></button>
+            </div>
+          </td>
+          <td><span>{{report.site}}</span></td>
+          <td>
+            <div class="flex gap-3 justify-content-center">
+              <span>{{report.diagnosis}}</span>
+              <span *ngIf="compareDates" class="difference"
+                [classList]="report.diagnosisSecond - report.diagnosis <= 0 ? 'green' : 'red'">
+                <span *ngIf="report.diagnosisSecond - report.diagnosis < 0">
+                  +{{report.diagnosis - report.diagnosisSecond}}
+                </span>
+                <span *ngIf="report.diagnosisSecond - report.diagnosis > 0">
+                  {{report.diagnosis - report.diagnosisSecond}}
+                </span>
+                </span>
+            </div>
+          </td>
+          <td>
+            <div class="flex gap-3 justify-content-center">
+              <span>{{report.patient}}</span>
+              <span *ngIf="compareDates" class="difference"
+                [classList]="report.patientSecond - report.patient <= 0 ? 'green' : 'red'">
+                <span *ngIf="report.patientSecond - report.patient < 0">
+                  +{{report.patient - report.patientSecond}}
+                </span>
+                <span *ngIf="report.patientSecond - report.patient > 0">
+                  {{report.patient - report.patientSecond}}
+                </span>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="flex gap-3 justify-content-center">
+              <span>{{report.samples}}</span>
+              <span *ngIf="compareDates" class="difference"
+                [classList]="report.samplesSecond - report.samples <= 0 ? 'green' : 'red'">
+                <span *ngIf="report.samplesSecond - report.samples < 0">
+                  +{{report.samples - report.samplesSecond}}
+                </span>
+                <span *ngIf="report.samplesSecond - report.samples > 0">
+                  {{report.samples - report.samplesSecond}}
+                </span>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="flex gap-3 justify-content-center">
+              <span>{{report.plasma}}</span>
+              <span *ngIf="compareDates" class="difference"
+                [classList]="report.plasmaSecond - report.plasma <= 0 ? 'green' : 'red'">
+                <span *ngIf="report.plasmaSecond - report.plasma < 0">
+                  +{{report.plasma - report.plasmaSecond}}
+                </span>
+                <span *ngIf="report.plasmaSecond - report.plasma > 0">
+                  {{report.plasma - report.plasmaSecond}}
+                </span>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="flex gap-3 justify-content-center">
+              <span>{{report.pbmc}}</span>
+              <span *ngIf="compareDates" class="difference"
+                [classList]="report.pbmcSecond - report.pbmc <= 0 ? 'green' : 'red'">
+                <span *ngIf="report.pbmcSecond - report.pbmc < 0">
+                  +{{report.pbmc - report.pbmcSecond}}
+                </span>
+                <span *ngIf="report.pbmcSecond - report.pbmc > 0">
+                  {{report.pbmc - report.pbmcSecond}}
+                </span>
+              </span>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="rowexpansion" let-report>
+        <ng-template ngFor let-detail [ngForOf]="report.detail" let-i="index">
+          <tr>
+            <td style="width: 1rem"></td>
+            <td></td>
+            <td>
+              <div class="flex gap-3 justify-content-center">
+                <span>{{detail.diagnosis}}</span>
+              </div>
+            </td>
+            <td>
+              <div class="flex gap-3 justify-content-center">
+                <span>{{detail.patient}}</span>
+                <span
+                  *ngIf="compareDates" class="difference"
+                  [class.green]="report.detailSecond[i].patient - detail.patient < 0"
+                  [class.red]="report.detailSecond[i].patient - detail.patient > 0"
+                >
+                <span *ngIf="report.detailSecond[i].patient - detail.patient > 0">
+                  {{detail.patient - report.detailSecond[i].patient}}
+                </span>
+                <span *ngIf="report.detailSecond[i].patient - detail.patient < 0">
+                  +{{detail.patient - report.detailSecond[i].patient}}
+                </span>
+                </span>
+              </div>
+            </td>
+            <td>
+              <div class="flex gap-3 justify-content-center">
+                <span>{{detail.samples}}</span>
+                <span
+                  *ngIf="compareDates" class="difference"
+                  [classList]="report.detailSecond[i].samples - detail.samples <= 0 ? 'green' : 'red'"
+                >
+                <span *ngIf="report.detailSecond[i].samples - detail.samples > 0">
+                  {{detail.samples - report.detailSecond[i].samples}}
+                </span>
+                <span *ngIf="report.detailSecond[i].samples - detail.samples < 0">
+                  +{{detail.samples - report.detailSecond[i].samples}}
+                </span>
+                </span>
+              </div>
+            </td>
+            <td>
+              <div class="flex gap-3 justify-content-center">
+                <span>{{detail.plasma}}</span>
+                <span
+                  *ngIf="compareDates" class="difference"
+                  [classList]="report.detailSecond[i].plasma - detail.plasma <= 0 ? 'green' : 'red'"
+                >
+                <span *ngIf="report.detailSecond[i].plasma - detail.plasma > 0">
+                  {{detail.plasma - report.detailSecond[i].plasma}}
+                </span>
+                <span *ngIf="report.detailSecond[i].plasma - detail.plasma < 0">
+                  +{{detail.plasma - report.detailSecond[i].plasma}}
+                </span>
+                </span>
+              </div>
+            </td>
+            <td>
+              <div class="flex gap-3 justify-content-center">
+                <span>{{detail.pbmc}}</span>
+                <span
+                  *ngIf="compareDates" class="difference"
+                  [classList]="report.detailSecond[i].pbmc - detail.pbmc <= 0 ? 'green' : 'red'"
+                >
+                <span *ngIf="report.detailSecond[i].pbmc - detail.pbmc > 0">
+                  {{detail.pbmc - report.detailSecond[i].pbmc}}
+                </span>
+                <span *ngIf="report.detailSecond[i].pbmc - detail.pbmc < 0">
+                  +{{detail.pbmc - report.detailSecond[i].pbmc}}
+                </span>
+                </span>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </ng-template>
+    </p-table>
+  </div>
+  

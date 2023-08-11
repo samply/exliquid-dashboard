@@ -32,11 +32,28 @@ import { ResultSummaryBarModule } from '@samply/lens-components/result-summary-b
 import { ResultRendererGridModule } from '@samply/lens-components/result-renderer-grid';
 import { SingleResultRendererModule } from '@samply/lens-components/single-result-renderer';
 import { ChartJsModule } from '@samply/lens-components/chart-js';
+import { ExpandingResultTableComponent } from './view/expanding-result-table/expanding-result-table.component';
+import { DiagnosisFilterComponent } from './view/diagnosis-filter/diagnosis-filter.component';
+import { DateSelectorComponent } from './view/date-selector/date-selector.component';
+import { CalendarModule } from 'primeng/calendar';
+import { MultiSelectModule } from 'primeng/multiselect';
+import { BadgeModule } from 'primeng/badge';
+import { ButtonModule } from 'primeng/button';
+import { TableModule } from 'primeng/table';
+import { MessagesModule } from 'primeng/messages';
+import { ToggleButtonModule } from 'primeng/togglebutton';
+import { FormsModule } from '@angular/forms';
 
 const routes: Routes = [{ path: '', component: MainComponent }];
 
 @NgModule({
-  declarations: [AppComponent, MainComponent],
+  declarations: [
+    AppComponent,
+    MainComponent,
+    ExpandingResultTableComponent,
+    DiagnosisFilterComponent,
+    DateSelectorComponent,
+  ],
   imports: [
     BrowserModule,
     SearchBarModule,
@@ -46,9 +63,18 @@ const routes: Routes = [{ path: '', component: MainComponent }];
     BrowserAnimationsModule,
     LensCoreModule.forRoot(environment.lensConfig),
     ImageModule,
+    MessagesModule,
     SingleResultRendererModule,
     RouterModule.forRoot(routes),
     ChartJsModule,
+    ButtonModule,
+    BadgeModule,
+    FormsModule,
+    TableModule,
+    MultiSelectModule,
+    CalendarModule,
+    BrowserAnimationsModule,
+    ToggleButtonModule,
   ],
   providers: [
     {
@@ -57,7 +83,7 @@ const routes: Routes = [{ path: '', component: MainComponent }];
     },
     {
       provide: RESULT_TRANSFORMER_TOKEN,
-      useClass: MeasureTransformerService,
+      useClass: MeasurePassthroughService,
     },
     {
       provide: CATALOGUE_FETCHER_TOKEN,
