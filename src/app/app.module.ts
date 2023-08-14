@@ -23,7 +23,7 @@ import {
 
 import {
   CqlTranslatorService,
-  MeasureTransformerService,
+  MeasurePassthroughService,
 } from '@samply/lens-core/cql';
 
 import { SearchBarModule } from '@samply/lens-components/search-bar';

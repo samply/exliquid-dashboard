@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ResultRendererComponent } from '@samply/lens-core';
-import { Measure } from '@samply/lens-core';
+import { UnrestrictedMeasure } from '@samply/lens-core';
 
 import { siteReport, combinedSiteReport, diagnosisDetail } from './../../model/report';
 
@@ -11,7 +11,8 @@ import { siteReport, combinedSiteReport, diagnosisDetail } from './../../model/r
 })
 export class ExpandingResultTableComponent extends ResultRendererComponent {
 
-  protected override handleUpdatedData(measures: Measure[]) {
+  protected override handleUpdatedData(measures: UnrestrictedMeasure[]) {
+    console.log("Measure")
     console.log(measures);
 
     const tmpArray: siteReport[] = [];
@@ -43,8 +44,8 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
 
           if(group.stratifier[0].stratum != undefined) {
             group.stratifier[0].stratum.forEach(function (stratum) {
-
-              diagnosisDetail.push({diagnosis: stratum.value.text, patient: stratum.population[0].count, samples: 0, plasma: 0, pbmc: 0})
+              console.log(stratum)
+//              diagnosisDetail.push({diagnosis: stratum.value.text, patient: stratum.population[0].count, samples: 0, plasma: 0, pbmc: 0})
             })
           }
 

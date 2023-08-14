@@ -2,22 +2,33 @@
 // `ng build` replaces `environment.ts` with `environment.prod.ts`.
 // The list of file replacements can be found in `angular.json`.
 
-import {
-  LensConfig
-} from '@samply/lens-core';
-import { Blaze } from '@samply/lens-core/cql';
+import { LensConfig } from '@samply/lens-core';
+import { Beam } from '@samply/lens-core/cql';
 import { exliquid, exliquid2 } from 'src/assets/measures';
 
 export const environment = {
   production: false,
   lensConfig: new LensConfig(
-    [new Blaze('blaze', new URL('http://localhost:8080'))],
     [
-      exliquid,
-      exliquid2
+      new Beam('broker.ccp-it.dktk.dkfz.de', new URL('http://localhost:8080'), [
+        'mannheim',
+        'freiburg',
+        'muenchen-tum',
+        'hamburg',
+        'frankfurt',
+        'berlin',
+        'dresden',
+        'mainz',
+        'muenchen-lmu',
+        'essen',
+        'ulm',
+        'wuerzburg',
+      ]),
     ],
-    false,
-    "EXLIQUID_STRAT_DEF_IN_INITIAL_POPULATION"
+    [exliquid, exliquid2],
+    true,
+    'EXLIQUID_STRAT_DEF_IN_INITIAL_POPULATION',
+    "codesystem SampleMaterialType: 'https://fhir.bbmri.de/CodeSystem/SampleMaterialType'\n"
   ),
 };
 
