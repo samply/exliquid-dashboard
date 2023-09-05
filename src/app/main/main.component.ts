@@ -133,5 +133,5 @@ export class MainComponent {
     [{ key: 'patients' }],
     ExpandingResultTableComponent, {clickDisabled: true}
   );
-  
+  //public a = 'Test';
 }
