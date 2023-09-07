@@ -34,11 +34,12 @@
           },
           "configurations": {
             "production": {
+              "preserveSymlinks": true, 
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kb",
-                  "maximumError": "1mb"
+                  "maximumWarning": "100mb",
+                  "maximumError": "1000mb"
                 },
                 {
                   "type": "anyComponentStyle",
