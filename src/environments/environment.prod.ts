@@ -10,18 +10,21 @@ export const environment = {
   production: false,
   lensConfig: new LensConfig(
     [
-      new Beam('broker.ccp-it.dktk.dkfz.de', new URL('https://dashboard.exliquid.ccp-it.dktk.dkfz.de/backend'), [
-        'mannheim',
-        'freiburg',
-        'muenchen-tum',
-        'hamburg',
-        'frankfurt',
-        'berlin',
-        'dresden',
-        'mainz',
-        'muenchen-lmu',
-        'essen',
-      ]),
+      new Beam(
+        'broker.ccp-it.dktk.dkfz.de',
+        new URL('https://dashboard.exliquid.ccp-it.dktk.dkfz.de/backend'),
+        [
+          'mannheim',
+          'freiburg',
+          'muenchen-tum',
+          'frankfurt',
+          'berlin',
+          'dresden',
+          'mainz',
+          'muenchen-lmu',
+          'essen',
+        ]
+      ),
     ],
     [exliquid, exliquid2],
     true,
@@ -38,4 +41,3 @@ export const environment = {
  * on performance if an error is thrown.
  */
 // import 'zone.js/plugins/zone-error';  // Included with Angular CLI.
-
