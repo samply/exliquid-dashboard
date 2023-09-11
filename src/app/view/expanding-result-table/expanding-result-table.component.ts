@@ -2,17 +2,20 @@ import { Component, OnInit } from '@angular/core';
 import { ResultRendererComponent } from '@samply/lens-core';
 import { UnrestrictedMeasure } from '@samply/lens-core';
 
-import { siteReport, combinedSiteReport, diagnosisDetail } from './../../model/report';
+import {
+  siteReport,
+  combinedSiteReport,
+  diagnosisDetail,
+} from './../../model/report';
 
 @Component({
   selector: 'app-expanding-result-table',
   templateUrl: './expanding-result-table.component.html',
-  styleUrls: ['./expanding-result-table.component.css']
+  styleUrls: ['./expanding-result-table.component.css'],
 })
 export class ExpandingResultTableComponent extends ResultRendererComponent {
-
   protected override handleUpdatedData(measures: UnrestrictedMeasure[]) {
-    console.log("Measure")
+    console.log('Measure');
     console.log(measures);
 
     const tmpArray: siteReport[] = [];
@@ -20,35 +23,194 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
     measures.forEach(function (measure) {
       let patient = 0;
       let diagnosis = 0;
-      let diagnosisDetail: diagnosisDetail[] = []
+      let diagnosisDetail: diagnosisDetail[] = [];
       let specimen = 0;
       let plasma = 0;
       let pbmc = 0;
+      let other = 0;
+
+      let blood_serum = 0;
+      let whole_blood = 0;
+      let derivative_other = 0;
+      let buffy_coat = 0;
+      let blood_null = 0;
+      let tissue_other = 0;
+
       measure.stratifier[0].group.forEach(function (group: {
-        stratifier: {stratum: { value: {text: string; }; population: { count: number; }[]; }[]}[];
+        stratifier: {
+          stratum: {
+            component: any;
+            value: { text: string };
+            population: { count: number }[];
+          }[];
+        }[];
         code: { coding: { code: string }[] };
         population: { count: number }[];
       }) {
-        
         if (group.code.coding[0].code == 'patient') {
           patient = group.population[0].count;
-          if(group.stratifier[0].stratum != undefined) {
+          if (group.stratifier[0].stratum != undefined) {
             group.stratifier[0].stratum.forEach(function (stratum) {
-              diagnosis =+ diagnosis + 1;
-              diagnosisDetail.push({diagnosis: stratum.value.text, patient: stratum.population[0].count, samples: 0, plasma: 0, pbmc: 0})
-            })
+              diagnosis = +diagnosis + 1;
+              if (
+                diagnosisDetail.find(
+                  (element) => element.diagnosis == stratum.value.text
+                )
+              ) {
+                let index = 0;
+                for (const element of diagnosisDetail) {
+                  if (element.diagnosis == stratum.value.text) {
+                    break;
+                  } else {
+                    index++;
+                  }
+                }
+                diagnosisDetail[index].patient = stratum.population[0].count;
+              } else {
+                diagnosisDetail.push({
+                  diagnosis: stratum.value.text,
+                  patient: stratum.population[0].count,
+                  samples: 0,
+                  plasma: 0,
+                  pbmc: 0,
+                  other: 0,
+                  blood_serum: 0,
+                  whole_blood: 0,
+                  derivative_other: 0,
+                  buffy_coat: 0,
+                  blood_null: 0,
+                  tissue_other: 0,
+                });
+              }
+            });
           }
         }
         if (group.code.coding[0].code == 'specimen') {
-          specimen = group.population[0].count;
-
-          if(group.stratifier[0].stratum != undefined) {
+          if (group.stratifier[0].stratum != undefined) {
             group.stratifier[0].stratum.forEach(function (stratum) {
-              console.log(stratum)
-//              diagnosisDetail.push({diagnosis: stratum.value.text, patient: stratum.population[0].count, samples: 0, plasma: 0, pbmc: 0})
-            })
-          }
+              const tmpOb = diagnosisDetail.find(
+                (element) =>
+                  element.diagnosis == stratum.component[0].value.text
+              );
+              if (tmpOb != undefined) {
+                if (stratum.component[1].value.text == 'blood-plasma') {
+                  plasma = plasma + stratum.population[0].count;
+                  tmpOb.plasma = stratum.population[0].count;
+                } else if (
+                  stratum.component[1].value.text ==
+                  'peripheral-blood-cells-vital'
+                ) {
+                  console.log('Found PBMC');
+                  pbmc = pbmc + stratum.population[0].count;
+                  tmpOb.pbmc = stratum.population[0].count;
+                } else if (stratum.component[1].value.text == 'whole-blood') {
+                  other = other + stratum.population[0].count;
+                  tmpOb.other = tmpOb.other + stratum.population[0].count;
+                  whole_blood = whole_blood + stratum.population[0].count;
+                  tmpOb.whole_blood =
+                    tmpOb.whole_blood + stratum.population[0].count;
+                } else if (stratum.component[1].value.text == 'null') {
+                  other = other + stratum.population[0].count;
+                  tmpOb.other = tmpOb.other + stratum.population[0].count;
+                  blood_null = blood_null + stratum.population[0].count;
+                  tmpOb.blood_null =
+                  tmpOb.blood_null + stratum.population[0].count;
+                } else if (
+                  stratum.component[1].value.text == 'derivative-other'
+                ) {
+                  other = other + stratum.population[0].count;
+                  tmpOb.other = tmpOb.other + stratum.population[0].count;
+                  derivative_other =
+                    derivative_other + stratum.population[0].count;
+                    tmpOb.derivative_other =
+                    tmpOb.derivative_other + stratum.population[0].count;
+                } else if (stratum.component[1].value.text == 'buffy-coat') {
+                  other = other + stratum.population[0].count;
+                  tmpOb.other = tmpOb.other + stratum.population[0].count;
+                  buffy_coat = buffy_coat + stratum.population[0].count;
+                  tmpOb.buffy_coat =
+                  tmpOb.buffy_coat + stratum.population[0].count;
+                } else if (stratum.component[1].value.text == 'tissue-other') {
+                  other = other + stratum.population[0].count;
+                  tmpOb.other = tmpOb.other + stratum.population[0].count;
+                  tissue_other = tissue_other + stratum.population[0].count;
+                  tmpOb.tissue_other =
+                  tmpOb.tissue_other + stratum.population[0].count;
+                } else if (stratum.component[1].value.text == 'blood-serum') {
+                  other = other + stratum.population[0].count;
+                  tmpOb.other = tmpOb.other + stratum.population[0].count;
+                  blood_serum = blood_serum + stratum.population[0].count;
+                  tmpOb.blood_serum =
+                  tmpOb.blood_serum + stratum.population[0].count;
+                } else {
+                  other = other + stratum.population[0].count;
+                  tmpOb.other = tmpOb.other + stratum.population[0].count;
+                }
+                specimen = specimen + stratum.population[0].count;
+                tmpOb.samples = tmpOb.samples + stratum.population[0].count;
+              } else {
+                if (stratum.component[1].value.text == 'blood-plasma') {
+                  plasma = plasma + stratum.population[0].count;
+                  diagnosisDetail.push({
+                    diagnosis: stratum.component[0].value.text,
+                    patient: 0,
+                    samples: stratum.population[0].count,
+                    plasma: stratum.population[0].count,
+                    pbmc: 0,
+                    other: 0,
+                    blood_serum: 0,
+                    whole_blood: 0,
+                    derivative_other: 0,
+                    buffy_coat: 0,
+                    blood_null: 0,
+                    tissue_other: 0,
+                  });
+                }
+                if (
+                  stratum.component[1].value.text ==
+                  'peripheral-blood-cells-vital'
+                ) {
+                  plasma = plasma + stratum.population[0].count;
+                  diagnosisDetail.push({
+                    diagnosis: stratum.component[0].value.text,
+                    patient: 0,
+                    samples: stratum.population[0].count,
+                    plasma: 0,
+                    pbmc: stratum.population[0].count,
+                    other: 0,
+                    blood_serum: 0,
+                    whole_blood: 0,
+                    derivative_other: 0,
+                    buffy_coat: 0,
+                    blood_null: 0,
+                    tissue_other: 0,
+                  });
+                }
+                if (
+                  stratum.component[1].value.text !=
+                    'peripheral-blood-cells-vital' ||
+                  stratum.component[1].value.text == 'blood-plasma'
+                ) {
+                  diagnosisDetail.push({
+                    diagnosis: stratum.component[0].value.text,
+                    patient: 0,
+                    samples: stratum.population[0].count,
+                    plasma: 0,
+                    pbmc: 0,
+                    other: stratum.population[0].count,
 
+                    blood_serum: 0,
+                    whole_blood: 0,
+                    derivative_other: 0,
+                    buffy_coat: 0,
+                    blood_null: 0,
+                    tissue_other: 0,
+                  });
+                }
+                specimen = specimen + stratum.population[0].count;
+              }
+            });
+          }
         }
       });
       tmpArray.push({
@@ -56,8 +218,9 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
         diagnosis: diagnosis,
         samples: specimen,
         patient: patient,
-        plasma: 0,
-        pbmc: 0,
+        plasma: plasma,
+        pbmc: pbmc,
+        other: other,
         detail: diagnosisDetail,
       });
     });
@@ -86,6 +249,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
   samples = 0;
   plasma = 0;
   pbmc = 0;
+  other = 0;
 
   combineReports(firstReport: siteReport[], secondReport: siteReport[]) {
     if (this.firstReport.length !== this.secondReport.length) {
@@ -104,6 +268,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
       samples: firstReport[i].samples,
       plasma: firstReport[i].plasma,
       pbmc: firstReport[i].pbmc,
+      other: firstReport[i].other,
       detailSecond: secondReport[i].detail,
       diagnosisSecond: secondReport[i].diagnosis,
       patientSecond: secondReport[i].patient,
@@ -185,6 +350,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
     this.samples = 0;
     this.plasma = 0;
     this.pbmc = 0;
+    this.other = 0;
     this.diagnosisSet.clear();
 
     this.reports.forEach((element) => {
@@ -192,6 +358,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
       this.samples = this.samples + element.samples;
       this.plasma = this.plasma + element.plasma;
       this.pbmc = this.pbmc + element.pbmc;
+      this.other = this.other + element.other;
 
       element.detail.forEach((detail) => {
         this.diagnosisSet.add(detail.diagnosis);
@@ -206,5 +373,9 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
     this.compareDates = compareDates;
   }
 
+  visible: boolean = false;
 
+  showDialog() {
+      this.visible = true;
+  }
 }

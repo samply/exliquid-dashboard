@@ -39,6 +39,7 @@ import { CalendarModule } from 'primeng/calendar';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { BadgeModule } from 'primeng/badge';
 import { ButtonModule } from 'primeng/button';
+import { PanelModule } from 'primeng/panel';
 import { TableModule } from 'primeng/table';
 import { MessagesModule } from 'primeng/messages';
 import { ToggleButtonModule } from 'primeng/togglebutton';
@@ -63,6 +64,7 @@ const routes: Routes = [{ path: '', component: MainComponent }];
     BrowserAnimationsModule,
     LensCoreModule.forRoot(environment.lensConfig),
     ImageModule,
+    PanelModule,
     MessagesModule,
     SingleResultRendererModule,
     RouterModule.forRoot(routes),
