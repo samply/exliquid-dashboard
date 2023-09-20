@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ResultRendererComponent } from '@samply/lens-core';
+import { Condition, ResultRendererComponent } from '@samply/lens-core';
 import { UnrestrictedMeasure } from '@samply/lens-core';
 
 import {
@@ -114,7 +114,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
                   tmpOb.other = tmpOb.other + stratum.population[0].count;
                   blood_null = blood_null + stratum.population[0].count;
                   tmpOb.blood_null =
-                  tmpOb.blood_null + stratum.population[0].count;
+                    tmpOb.blood_null + stratum.population[0].count;
                 } else if (
                   stratum.component[1].value.text == 'derivative-other'
                 ) {
@@ -122,26 +122,26 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
                   tmpOb.other = tmpOb.other + stratum.population[0].count;
                   derivative_other =
                     derivative_other + stratum.population[0].count;
-                    tmpOb.derivative_other =
+                  tmpOb.derivative_other =
                     tmpOb.derivative_other + stratum.population[0].count;
                 } else if (stratum.component[1].value.text == 'buffy-coat') {
                   other = other + stratum.population[0].count;
                   tmpOb.other = tmpOb.other + stratum.population[0].count;
                   buffy_coat = buffy_coat + stratum.population[0].count;
                   tmpOb.buffy_coat =
-                  tmpOb.buffy_coat + stratum.population[0].count;
+                    tmpOb.buffy_coat + stratum.population[0].count;
                 } else if (stratum.component[1].value.text == 'tissue-other') {
                   other = other + stratum.population[0].count;
                   tmpOb.other = tmpOb.other + stratum.population[0].count;
                   tissue_other = tissue_other + stratum.population[0].count;
                   tmpOb.tissue_other =
-                  tmpOb.tissue_other + stratum.population[0].count;
+                    tmpOb.tissue_other + stratum.population[0].count;
                 } else if (stratum.component[1].value.text == 'blood-serum') {
                   other = other + stratum.population[0].count;
                   tmpOb.other = tmpOb.other + stratum.population[0].count;
                   blood_serum = blood_serum + stratum.population[0].count;
                   tmpOb.blood_serum =
-                  tmpOb.blood_serum + stratum.population[0].count;
+                    tmpOb.blood_serum + stratum.population[0].count;
                 } else {
                   other = other + stratum.population[0].count;
                   tmpOb.other = tmpOb.other + stratum.population[0].count;
@@ -233,6 +233,12 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
   }
 
   ngAfterViewInit() {
+    this.queryService.create(
+      new Condition('samplingDate', 'BETWEEN', '', {
+        min: new Date('01.01.2021'),
+        max: new Date(),
+      })
+    );
     this.queryService.send();
   }
 
@@ -276,6 +282,38 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
       plasmaSecond: secondReport[i].plasma,
       pbmcSecond: secondReport[i].pbmc,
     }));
+
+    reports.forEach((element) => {
+      switch (element.site) {
+        case 'berlin':
+          element.site = 'Berlin';
+          break;
+        case 'dresden':
+          element.site = 'Dresden';
+          break;
+        case 'essen':
+          element.site = 'Essen';
+          break;
+        case 'frankfurt':
+          element.site = 'Frankfurt';
+          break;
+        case 'freiburg':
+          element.site = 'Freiburg';
+          break;
+        case 'mainz':
+          element.site = 'Mainz';
+          break;
+        case 'mannheim':
+          element.site = 'Mannheim';
+          break;
+        case 'muenchen-lmu':
+          element.site = 'München(LMU)';
+          break;
+        case 'muenchen-tum':
+          element.site = 'München(TUM)';
+          break;
+      }
+    });
 
     return reports;
   }
@@ -376,6 +414,6 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
   visible: boolean = false;
 
   showDialog() {
-      this.visible = true;
+    this.visible = true;
   }
 }

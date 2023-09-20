@@ -6,9 +6,9 @@ import { Component, EventEmitter, Output, OnInit } from '@angular/core';
   styleUrls: ['./date-selector.component.css'],
 })
 export class DateSelectorComponent implements OnInit {
-  compareDate = true;
-  firstDate: Date = new Date('2023-02-21');
-  secondDate: Date = new Date('2022-12-31');
+  compareDate = false;
+  firstDate: Date = new Date('2022-01-01');
+  secondDate: Date = new Date();
 
   @Output()
   toggleCompareData: EventEmitter<boolean> = new EventEmitter();
