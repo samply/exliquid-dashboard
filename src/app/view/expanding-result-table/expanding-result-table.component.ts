@@ -15,9 +15,6 @@ import {
 })
 export class ExpandingResultTableComponent extends ResultRendererComponent {
   protected override handleUpdatedData(measures: UnrestrictedMeasure[]) {
-    console.log('Measure');
-    console.log(measures);
-
     const tmpArray: siteReport[] = [];
 
     measures.forEach(function (measure) {
@@ -407,7 +404,6 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
   }
 
   toggleCompareData(compareDates: boolean): void {
-    console.log(compareDates);
     this.compareDates = compareDates;
   }
 
