@@ -309,6 +309,12 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
         case 'muenchen-tum':
           element.site = 'München(TUM)';
           break;
+        case 'luebeck':
+          element.site = 'Universitätsklinikum Schleswig-Holstein(UKSH)';
+          break;
+        case 'heidelberg':
+          element.site = 'Heidelberg';
+          break;
       }
     });
 
