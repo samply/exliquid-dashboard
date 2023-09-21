@@ -232,7 +232,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
   ngAfterViewInit() {
     this.queryService.create(
       new Condition('samplingDate', 'BETWEEN', '', {
-        min: new Date('01.01.2021'),
+        min: new Date('2021-01-01'),
         max: new Date(),
       })
     );
