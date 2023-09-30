@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { Condition, ResultRendererComponent } from '@samply/lens-core';
 import { UnrestrictedMeasure } from '@samply/lens-core';
+import { MessageService } from 'primeng/api';
 
 import {
   siteReport,
@@ -14,13 +15,14 @@ import {
   styleUrls: ['./expanding-result-table.component.css'],
 })
 export class ExpandingResultTableComponent extends ResultRendererComponent {
+  private messageService = inject(MessageService);
+
   protected override handleUpdatedData(measures: UnrestrictedMeasure[]) {
     const tmpArray: siteReport[] = [];
-
     measures.forEach(function (measure) {
       let patient = 0;
       let diagnosis = 0;
-      let diagnosisDetail: diagnosisDetail[] = [];
+      const diagnosisDetail: diagnosisDetail[] = [];
       let specimen = 0;
       let plasma = 0;
       let pbmc = 0;
@@ -32,6 +34,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
       let buffy_coat = 0;
       let blood_null = 0;
       let tissue_other = 0;
+      let liquid_other = 0;
 
       measure.stratifier[0].group.forEach(function (group: {
         stratifier: {
@@ -77,6 +80,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
                   buffy_coat: 0,
                   blood_null: 0,
                   tissue_other: 0,
+                  liquid_other: 0,
                 });
               }
             });
@@ -97,7 +101,6 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
                   stratum.component[1].value.text ==
                   'peripheral-blood-cells-vital'
                 ) {
-                  console.log('Found PBMC');
                   pbmc = pbmc + stratum.population[0].count;
                   tmpOb.pbmc = stratum.population[0].count;
                 } else if (stratum.component[1].value.text == 'whole-blood') {
@@ -133,6 +136,12 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
                   tissue_other = tissue_other + stratum.population[0].count;
                   tmpOb.tissue_other =
                     tmpOb.tissue_other + stratum.population[0].count;
+                } else if (stratum.component[1].value.text == 'liquid-other') {
+                  other = other + stratum.population[0].count;
+                  tmpOb.other = tmpOb.other + stratum.population[0].count;
+                  liquid_other = liquid_other + stratum.population[0].count;
+                  tmpOb.liquid_other =
+                    tmpOb.liquid_other + stratum.population[0].count;
                 } else if (stratum.component[1].value.text == 'blood-serum') {
                   other = other + stratum.population[0].count;
                   tmpOb.other = tmpOb.other + stratum.population[0].count;
@@ -140,6 +149,9 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
                   tmpOb.blood_serum =
                     tmpOb.blood_serum + stratum.population[0].count;
                 } else {
+                  console.log('Other Sample Type');
+                  console.log(stratum.component[1].value.text);
+                  console.log('Count: ' + stratum.population[0].count);
                   other = other + stratum.population[0].count;
                   tmpOb.other = tmpOb.other + stratum.population[0].count;
                 }
@@ -161,6 +173,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
                     buffy_coat: 0,
                     blood_null: 0,
                     tissue_other: 0,
+                    liquid_other: 0,
                   });
                 }
                 if (
@@ -181,6 +194,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
                     buffy_coat: 0,
                     blood_null: 0,
                     tissue_other: 0,
+                    liquid_other: 0,
                   });
                 }
                 if (
@@ -202,6 +216,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
                     buffy_coat: 0,
                     blood_null: 0,
                     tissue_other: 0,
+                    liquid_other: 0,
                   });
                 }
                 specimen = specimen + stratum.population[0].count;
@@ -229,14 +244,29 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
     this.calcHeader();
   }
 
-  ngAfterViewInit() {
+  sendQuery() {
+    this.queryService.clear()
     this.queryService.create(
       new Condition('samplingDate', 'BETWEEN', '', {
         min: new Date('2021-01-01'),
-        max: new Date(),
+        max: this.comparingDate,
       })
     );
-    this.queryService.send();
+    this.queryService.send().catch((err) => {
+     // console.log("Error")
+      confirm("The connection to the central components was not succesfully. Please try again in a few minutes!");
+      /* this.messageService.add({
+        key: 'bc',
+        severity: 'error',
+        summary: 'Error',
+        detail:
+          'The connection to the central components were not succesfully. Please try again in a few minutes!',
+      }); */
+    });
+  }
+
+  ngAfterViewInit() {
+    this.sendQuery();
   }
 
   compareDates = false;
@@ -409,10 +439,13 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
     this.diagnosis = this.diagnosisSet.size;
   }
 
-  toggleCompareData(compareDates: boolean): void {
-    this.compareDates = compareDates;
+  toggleCompareData(compareDates: Date): void {
+    console.log('Change Date');
+    this.comparingDate = compareDates;
+    this.sendQuery();
   }
 
+  comparingDate: Date = new Date();
   visible: boolean = false;
 
   showDialog() {

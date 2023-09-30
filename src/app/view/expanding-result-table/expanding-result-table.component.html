@@ -6,9 +6,10 @@
       <div class="flex align-items-center justify-content-between">
         <div class="flex">
           <div class="mr-5 ml-2">
-            <app-diagnosis-filter></app-diagnosis-filter>
+            <app-date-selector (toggleCompareData)="toggleCompareData($event)"></app-date-selector>
+
+            <!-- <app-diagnosis-filter></app-diagnosis-filter> -->
           </div>
-          <app-date-selector (toggleCompareData)="toggleCompareData($event)"></app-date-selector>
         </div>
       </div>
     </ng-template>
@@ -195,17 +196,24 @@
           <td>
             <div class="flex gap-3 justify-content-center">
               <div>
+                <div *ngIf="detail.other > 0">
+                  <p-panel header="Other Samples {{detail.other}}" [toggleable]="true" [collapsed]="true"
+                    [expandIcon]="'pi pi-chevron-left'" [collapseIcon]="'pi pi-chevron-down'">
+                    <div>
+                      <p *ngIf="detail.whole_blood > 0">Whoole Blood: {{detail.whole_blood}}</p>
+                      <p *ngIf="detail.blood_serum > 0">Blood Serum: {{detail.blood_serum}}</p>
+                      <p *ngIf="detail.derivative_other > 0">Derivative Other: {{detail.derivative_other}}</p>
+                      <p *ngIf="detail.buffy_coat > 0">Buffy Coat: {{detail.buffy_coat}}</p>
+                      <p *ngIf="detail.blood_null > 0">Unknown: {{detail.blood_null}}</p>
+                      <p *ngIf="detail.tissue_other > 0">Tissue Other: {{detail.tissue_other}}</p>
+                      <p *ngIf="detail.liquid_other > 0">Liquide Other: {{detail.liquid_other}}</p>
 
-                <p-panel header="Other Samples {{detail.other}}" [toggleable]="true" [collapsed]="true" [expandIcon]="'pi pi-chevron-left'" [collapseIcon]="'pi pi-chevron-down'" >
-                  <div>
-                    <p>Whoole Blood: {{detail.whole_blood}}</p>
-                    <p>Blood Serum: {{detail.blood_serum}}</p>
-                    <p>Derivative Other: {{detail.derivative_other}}</p>
-                    <p>Buffy Coat: {{detail.buffy_coat}}</p>
-                    <p>Unknown: {{detail.blood_null}}</p>
-                    <p>Tissue Other: {{detail.tissue_other}}</p>
-                  </div>
-                </p-panel>
+                    </div>
+                  </p-panel>
+                </div>
+                <div *ngIf="detail.other === 0">
+                  <p>0</p>
+                </div>
               </div>
               <span *ngIf="compareDates" class="difference"
                 [classList]="report.detailSecond[i].other - detail.other <= 0 ? 'green' : 'red'">
@@ -223,3 +231,4 @@
     </ng-template>
   </p-table>
 </div>
+<p-toast></p-toast>

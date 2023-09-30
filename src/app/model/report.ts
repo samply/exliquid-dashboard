@@ -11,6 +11,7 @@ export interface diagnosisDetail {
   buffy_coat: number;
   blood_null: number;
   tissue_other: number;
+  liquid_other: number;
 }
 
 export interface report {

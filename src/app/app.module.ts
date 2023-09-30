@@ -11,6 +11,9 @@ import { staticCatalogue } from 'src/assets/catalogue';
 
 import { ImageModule } from 'primeng/image';
 
+import { MessageService } from 'primeng/api';
+import { ToastModule } from 'primeng/toast';
+
 import {
   CATALOGUE_FETCHER_TOKEN,
   ChipTransformPipe,
@@ -58,6 +61,7 @@ const routes: Routes = [{ path: '', component: MainComponent }];
   imports: [
     BrowserModule,
     SearchBarModule,
+    ToastModule,
     CriteriaCatalogueModule,
     ResultSummaryBarModule,
     ResultRendererGridModule,
@@ -95,6 +99,7 @@ const routes: Routes = [{ path: '', component: MainComponent }];
       provide: STATIC_CATALOGUE_TOKEN,
       useValue: staticCatalogue,
     },
+    MessageService,
     ChipTransformPipe,
   ],
   bootstrap: [AppComponent],

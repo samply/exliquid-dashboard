@@ -1,7 +1,7 @@
 <div class="flex">
     <div class="mr-5">
-      <label class="mr-5">Report Date:</label>
-      <p-calendar [(ngModel)]="this.firstDate" [showIcon]="true" [disabled]="true" inputId="icon">
+     <label class="mr-5">Report Date:</label>
+<!--       <p-calendar [(ngModel)]="this.firstDate" [showIcon]="true" [disabled]="true" inputId="icon">
       </p-calendar>
     </div>
     <p-toggleButton
@@ -13,9 +13,9 @@
       [(ngModel)]="compareDate"
       (onChange)="toggleCompare()"
     >
-    </p-toggleButton>
+    </p-toggleButton> -->
     <div class="ml-5">
-      <p-calendar [(ngModel)]="this.secondDate" [showIcon]="true" inputId="icon"></p-calendar>
+      <p-calendar [(ngModel)]="this.secondDate" [showIcon]="true" inputId="icon" (onSelect)="toggleCompare()" dateFormat="yy-mm-dd"></p-calendar>
     </div>
   </div>
   
