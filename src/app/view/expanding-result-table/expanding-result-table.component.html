@@ -1,3 +1,4 @@
+<p-messages [enableService]="true" [closable]="false"></p-messages>
 <div class="exl-dashboard-datatable-wrapper flex align-items-center justify-content-center pt-4">
   <!-- scrollHeight: site-header (+ margin) + site-footer (+ margin) + table padding top -->
   <p-table [value]="reports" [scrollable]="true" scrollHeight="calc(100vh - 22.5rem)" rowExpandMode="singel"
@@ -6,9 +7,12 @@
       <div class="flex align-items-center justify-content-between">
         <div class="flex">
           <div class="mr-5 ml-2">
-            <app-date-selector (toggleCompareData)="toggleCompareData($event)"></app-date-selector>
-
-            <!-- <app-diagnosis-filter></app-diagnosis-filter> -->
+            <app-diagnosis-filter (filterEvent)="addFilter($event)"></app-diagnosis-filter>
+          </div>
+          <app-date-selector (toggleCompareData)="toggleCompareData($event)"></app-date-selector>
+          <div>
+            <p-button label="Run Query" styleClass="p-button-raised p-button-secondary" (onClick)="runButton()"></p-button>
+            <p-progressBar [value]="this.siteCount"></p-progressBar>
           </div>
         </div>
       </div>

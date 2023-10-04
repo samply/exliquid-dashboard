@@ -17,7 +17,13 @@ import {
 export class ExpandingResultTableComponent extends ResultRendererComponent {
   private messageService = inject(MessageService);
 
+  private unfilteredMeasures: UnrestrictedMeasure[] = [];
+  private whitelistDiagnosis: string[] = [];
+  public siteCount: number = 0;
+
   protected override handleUpdatedData(measures: UnrestrictedMeasure[]) {
+    this.unfilteredMeasures = measures;
+
     const tmpArray: siteReport[] = [];
     measures.forEach(function (measure) {
       let patient = 0;
@@ -241,11 +247,14 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
     this.secondReport = tmpArray;
 
     this.reports = this.combineReports(this.firstReport, this.secondReport);
+    this.filter()
+    this.siteCount = Math.round((100 / 9) * this.reports.length)
     this.calcHeader();
   }
 
   sendQuery() {
     this.queryService.clear()
+    this.siteCount = 0
     this.queryService.create(
       new Condition('samplingDate', 'BETWEEN', '', {
         min: new Date('2021-01-01'),
@@ -253,20 +262,25 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
       })
     );
     this.queryService.send().catch((err) => {
-     // console.log("Error")
+      console.error(err)
       confirm("The connection to the central components was not succesfully. Please try again in a few minutes!");
-      /* this.messageService.add({
+       this.messageService.add({
         key: 'bc',
         severity: 'error',
         summary: 'Error',
         detail:
           'The connection to the central components were not succesfully. Please try again in a few minutes!',
-      }); */
+      });
     });
   }
 
-  ngAfterViewInit() {
+  runButton() {
+    console.log("Run Query")
     this.sendQuery();
+  }
+
+  ngAfterViewInit() {
+   // 
   }
 
   compareDates = false;
@@ -351,7 +365,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
     return reports;
   }
 
-  filterReports(diagnosis: string[]) {
+  filterReports() {
     this.reports.forEach((report) => {
       report.patient = 0;
       report.diagnosis = 0;
@@ -364,21 +378,40 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
       report.plasmaSecond = 0;
       report.pbmcSecond = 0;
 
+      report.other = 0;
+
+      let blood_serum = 0;
+      let whole_blood = 0;
+      let derivative_other = 0;
+      let buffy_coat = 0;
+      let blood_null = 0;
+      let tissue_other = 0;
+      let liquid_other = 0;
+
       report.detail.forEach((detail) => {
-        if (!diagnosis.includes(detail.diagnosis)) {
+        let match = false
+
+        this.whitelistDiagnosis.forEach((dia) => {
+          if(detail.diagnosis.match(dia + ".*")) {
+            match = true
+          }
+        })
+        if (!match) {
           report.detail = report.detail.filter((obj) => {
             return obj !== detail;
           });
         } else {
-          report.diagnosis += 1;
-          report.patient += detail.patient;
-          report.samples += detail.samples;
-          report.plasma += detail.plasma;
-          report.pbmc += detail.pbmc;
+          report.diagnosisSecond += 1;
+          report.patientSecond += detail.patient;
+          report.samplesSecond += detail.samples;
+          report.plasmaSecond += detail.plasma;
+          report.pbmcSecond += detail.pbmc;
+
         }
       });
 
-      report.detailSecond.forEach((detail) => {
+
+/*       report.detailSecond.forEach((detail) => {
         if (!diagnosis.includes(detail.diagnosis)) {
           report.detail = report.detail.filter((obj) => {
             return obj !== detail;
@@ -391,7 +424,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
           report.pbmcSecond += detail.pbmc;
         }
       });
-
+ */
       if (report.detail.length == 0) {
         this.reports.filter((obj) => {
           return obj !== report;
@@ -400,18 +433,20 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
     });
   }
 
-  filter(diagnosis: string[]) {
-    // this.firstReport = this.data.fetchData(new Date("2023-02-20"));
-    // this.secondReport = this.data.fetchData(new Date("2022-12-20"));
-    if (diagnosis.length == 0) {
+  filter() {
+    if ( this.whitelistDiagnosis.length == 0) {
       return;
     }
-    this.filterReports(diagnosis);
+    this.filterReports();
     this.calcHeader();
   }
 
+  addFilter(diagnossi: string[]) {
+      this.whitelistDiagnosis = diagnossi
+      this.filter()
+  }
+
   override ngOnInit(): void {
-    // this.reports = this.combineReports(this.firstReport, this.secondReport)
     super.ngOnInit();
     this.calcHeader();
   }

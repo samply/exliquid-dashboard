@@ -20,9 +20,6 @@ export class DateSelectorComponent implements OnInit {
   ngOnInit(): void {}
 
   toggleCompare(): void {
-    console.log(this.firstDate)
-    console.log(this.secondDate)
-
     this.toggleCompareData.emit(this.secondDate);
   }
 }

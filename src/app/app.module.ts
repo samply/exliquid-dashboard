@@ -12,6 +12,7 @@ import { staticCatalogue } from 'src/assets/catalogue';
 import { ImageModule } from 'primeng/image';
 
 import { MessageService } from 'primeng/api';
+
 import { ToastModule } from 'primeng/toast';
 
 import {
@@ -47,6 +48,8 @@ import { TableModule } from 'primeng/table';
 import { MessagesModule } from 'primeng/messages';
 import { ToggleButtonModule } from 'primeng/togglebutton';
 import { FormsModule } from '@angular/forms';
+import { ProgressBarModule } from 'primeng/progressbar';
+
 
 const routes: Routes = [{ path: '', component: MainComponent }];
 
@@ -62,6 +65,7 @@ const routes: Routes = [{ path: '', component: MainComponent }];
     BrowserModule,
     SearchBarModule,
     ToastModule,
+    ProgressBarModule,
     CriteriaCatalogueModule,
     ResultSummaryBarModule,
     ResultRendererGridModule,
