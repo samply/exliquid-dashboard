@@ -11,6 +11,10 @@ import { staticCatalogue } from 'src/assets/catalogue';
 
 import { ImageModule } from 'primeng/image';
 
+import { MessageService } from 'primeng/api';
+
+import { ToastModule } from 'primeng/toast';
+
 import {
   CATALOGUE_FETCHER_TOKEN,
   ChipTransformPipe,
@@ -39,10 +43,13 @@ import { CalendarModule } from 'primeng/calendar';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { BadgeModule } from 'primeng/badge';
 import { ButtonModule } from 'primeng/button';
+import { PanelModule } from 'primeng/panel';
 import { TableModule } from 'primeng/table';
 import { MessagesModule } from 'primeng/messages';
 import { ToggleButtonModule } from 'primeng/togglebutton';
 import { FormsModule } from '@angular/forms';
+import { ProgressBarModule } from 'primeng/progressbar';
+
 
 const routes: Routes = [{ path: '', component: MainComponent }];
 
@@ -57,12 +64,15 @@ const routes: Routes = [{ path: '', component: MainComponent }];
   imports: [
     BrowserModule,
     SearchBarModule,
+    ToastModule,
+    ProgressBarModule,
     CriteriaCatalogueModule,
     ResultSummaryBarModule,
     ResultRendererGridModule,
     BrowserAnimationsModule,
     LensCoreModule.forRoot(environment.lensConfig),
     ImageModule,
+    PanelModule,
     MessagesModule,
     SingleResultRendererModule,
     RouterModule.forRoot(routes),
@@ -93,6 +103,7 @@ const routes: Routes = [{ path: '', component: MainComponent }];
       provide: STATIC_CATALOGUE_TOKEN,
       useValue: staticCatalogue,
     },
+    MessageService,
     ChipTransformPipe,
   ],
   bootstrap: [AppComponent],
