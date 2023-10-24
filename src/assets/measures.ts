@@ -1,128 +1,130 @@
 export const exliquid = {
   key: 'exliquid',
-  measure: 
-    {
-      "extension": [
-        {
-          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
-          "valueCode": "boolean"
-        }
-      ],
-      "code": {
-        "coding": [
-          {
-            "system": "https://dktk.dkfz.de/fhir/CodeSystem/exliquid-measure-group",
-            "code": "patient"
-          }
-        ]
+  measure: {
+    extension: [
+      {
+        url: 'http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis',
+        valueCode: 'boolean',
       },
-      "population": [
+    ],
+    code: {
+      coding: [
         {
-          "code": {
-            "coding": [
-              {
-                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
-                "code": "initial-population"
-              }
-            ]
-          },
-          "criteria": {
-            "language": "text/cql-identifier",
-            "expression": "InInitialPopulation"
-          }
-        }
+          system: 'https://dktk.dkfz.de/fhir/CodeSystem/exliquid-measure-group',
+          code: 'patient',
+        },
       ],
-      "stratifier": [
-        {
-          "code": {
-            "coding": [
-              {
-                "system": "https://dktk.dkfz.de/fhir/CodeSystem/exliquid-stratifier",
-                "code": "diagnosis"
-              }
-            ]
-          },
-          "criteria": {
-            "language": "text/cql-identifier",
-            "expression": "Diagnosis"
-          }
-        }
-      ]
-    }
-  ,
+    },
+    population: [
+      {
+        code: {
+          coding: [
+            {
+              system:
+                'http://terminology.hl7.org/CodeSystem/measure-population',
+              code: 'initial-population',
+            },
+          ],
+        },
+        criteria: {
+          language: 'text/cql-identifier',
+          expression: 'InInitialPopulation',
+        },
+      },
+    ],
+    stratifier: [
+      {
+        code: {
+          coding: [
+            {
+              system:
+                'https://dktk.dkfz.de/fhir/CodeSystem/exliquid-stratifier',
+              code: 'diagnosis',
+            },
+          ],
+        },
+        criteria: {
+          language: 'text/cql-identifier',
+          expression: 'Diagnosis',
+        },
+      },
+    ],
+  },
   cql: `
   EXLIQUID_CQL
   `,
-}
+};
 
 export const exliquid2 = {
   key: 'exliquid',
   measure: {
-    "extension": [
+    extension: [
       {
-        "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
-        "valueCode": "Specimen"
-      }
+        url: 'http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis',
+        valueCode: 'Specimen',
+      },
     ],
-    "code": {
-      "coding": [
+    code: {
+      coding: [
         {
-          "system": "https://dktk.dkfz.de/fhir/CodeSystem/exliquid-measure-group",
-          "code": "specimen"
-        }
-      ]
-    },
-    "population": [
-      {
-        "code": {
-          "coding": [
-            {
-              "system": "http://terminology.hl7.org/CodeSystem/measure-population",
-              "code": "initial-population"
-            }
-          ]
+          system: 'https://dktk.dkfz.de/fhir/CodeSystem/exliquid-measure-group',
+          code: 'specimen',
         },
-        "criteria": {
-          "language": "text/cql-identifier",
-          "expression": "ExliquidSpecimen"
-        }
-      }
-    ],
-    "stratifier": [
+      ],
+    },
+    population: [
       {
-        "component": [
-          {
-            "code": {
-              "coding": [
-                {
-                  "system": "https://dktk.dkfz.de/fhir/CodeSystem/exliquid-stratifier",
-                  "code": "sample-diagnosis"
-                }
-              ]
+        code: {
+          coding: [
+            {
+              system:
+                'http://terminology.hl7.org/CodeSystem/measure-population',
+              code: 'initial-population',
             },
-            "criteria": {
-              "language": "text/cql-identifier",
-              "expression": "Diagnosis"
-            }
+          ],
+        },
+        criteria: {
+          language: 'text/cql-identifier',
+          expression: 'ExliquidSpecimen',
+        },
+      },
+    ],
+    stratifier: [
+      {
+        component: [
+          {
+            code: {
+              coding: [
+                {
+                  system:
+                    'https://dktk.dkfz.de/fhir/CodeSystem/exliquid-stratifier',
+                  code: 'sample-diagnosis',
+                },
+              ],
+            },
+            criteria: {
+              language: 'text/cql-identifier',
+              expression: 'Diagnosis',
+            },
           },
           {
-            "code": {
-              "coding": [
+            code: {
+              coding: [
                 {
-                  "system": "https://dktk.dkfz.de/fhir/CodeSystem/exliquid-stratifier",
-                  "code": "sample-type"
-                }
-              ]
+                  system:
+                    'https://dktk.dkfz.de/fhir/CodeSystem/exliquid-stratifier',
+                  code: 'sample-type',
+                },
+              ],
             },
-            "criteria": {
-              "language": "text/cql-identifier",
-              "expression": "SampleType"
-            }
-          }
-        ]
-      }
-    ]
+            criteria: {
+              language: 'text/cql-identifier',
+              expression: 'SampleType',
+            },
+          },
+        ],
+      },
+    ],
   },
-  cql: ""
-
-}
+  cql: '',
+};

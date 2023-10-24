@@ -8,9 +8,8 @@ describe('ExpandingResultTableComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ExpandingResultTableComponent ]
-    })
-    .compileComponents();
+      declarations: [ExpandingResultTableComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {

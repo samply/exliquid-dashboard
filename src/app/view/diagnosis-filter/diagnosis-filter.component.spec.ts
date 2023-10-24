@@ -8,9 +8,8 @@ describe('DiagnosisFilterComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ DiagnosisFilterComponent ]
-    })
-    .compileComponents();
+      declarations: [DiagnosisFilterComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {

@@ -247,14 +247,14 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
     this.secondReport = tmpArray;
 
     this.reports = this.combineReports(this.firstReport, this.secondReport);
-    this.filter()
-    this.siteCount = Math.round((100 / 9) * this.reports.length)
+    this.filter();
+    this.siteCount = Math.round((100 / 9) * this.reports.length);
     this.calcHeader();
   }
 
   sendQuery() {
-    this.queryService.clear()
-    this.siteCount = 0
+    this.queryService.clear();
+    this.siteCount = 0;
     this.queryService.create(
       new Condition('samplingDate', 'BETWEEN', '', {
         min: new Date('2021-01-01'),
@@ -262,9 +262,11 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
       })
     );
     this.queryService.send().catch((err) => {
-      console.error(err)
-      confirm("The connection to the central components was not succesfully. Please try again in a few minutes!");
-       this.messageService.add({
+      console.error(err);
+      confirm(
+        'The connection to the central components was not succesfully. Please try again in a few minutes!'
+      );
+      this.messageService.add({
         key: 'bc',
         severity: 'error',
         summary: 'Error',
@@ -275,12 +277,12 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
   }
 
   runButton() {
-    console.log("Run Query")
+    console.log('Run Query');
     this.sendQuery();
   }
 
   ngAfterViewInit() {
-   // 
+    //
   }
 
   compareDates = false;
@@ -389,13 +391,13 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
       let liquid_other = 0;
 
       report.detail.forEach((detail) => {
-        let match = false
+        let match = false;
 
         this.whitelistDiagnosis.forEach((dia) => {
-          if(detail.diagnosis.match(dia + ".*")) {
-            match = true
+          if (detail.diagnosis.match(dia + '.*')) {
+            match = true;
           }
-        })
+        });
         if (!match) {
           report.detail = report.detail.filter((obj) => {
             return obj !== detail;
@@ -406,12 +408,10 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
           report.samplesSecond += detail.samples;
           report.plasmaSecond += detail.plasma;
           report.pbmcSecond += detail.pbmc;
-
         }
       });
 
-
-/*       report.detailSecond.forEach((detail) => {
+      /*       report.detailSecond.forEach((detail) => {
         if (!diagnosis.includes(detail.diagnosis)) {
           report.detail = report.detail.filter((obj) => {
             return obj !== detail;
@@ -434,7 +434,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
   }
 
   filter() {
-    if ( this.whitelistDiagnosis.length == 0) {
+    if (this.whitelistDiagnosis.length == 0) {
       return;
     }
     this.filterReports();
@@ -442,8 +442,8 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
   }
 
   addFilter(diagnossi: string[]) {
-      this.whitelistDiagnosis = diagnossi
-      this.filter()
+    this.whitelistDiagnosis = diagnossi;
+    this.filter();
   }
 
   override ngOnInit(): void {

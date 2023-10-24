@@ -23,9 +23,7 @@ export const environment = {
       ]),
     ],
     [exliquid, exliquid2],
-    true,
-    'EXLIQUID_STRAT_DEF_IN_INITIAL_POPULATION',
-    "codesystem SampleMaterialType: 'https://fhir.bbmri.de/CodeSystem/SampleMaterialType'\n"
+    true
   ),
 };
 

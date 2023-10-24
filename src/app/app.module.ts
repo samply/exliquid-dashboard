@@ -50,7 +50,6 @@ import { ToggleButtonModule } from 'primeng/togglebutton';
 import { FormsModule } from '@angular/forms';
 import { ProgressBarModule } from 'primeng/progressbar';
 
-
 const routes: Routes = [{ path: '', component: MainComponent }];
 
 @NgModule({
