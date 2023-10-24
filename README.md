@@ -1,10 +1,11 @@
-# Samply.Lens Demo Application
+# Exliquid Dashboard
 
-This project holds a demo application for the [samply.lens](https://github.com/samply/lens) project. It's intended usage is to provide an example for developers on how to use samply.lens in their application.
-To create your own application with Samply.Lens, you can copy the contents of this repository through the [template repository functionality](https://docs.github.com/de/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template#creating-a-repository-from-a-template) in github.
+This project holds the Exliquid Dashboard based on [samply.lens](https://github.com/samply/lens).
 
 ## Content of this project
 ### Development Environment
+@todo
+<!-- 
 The [docker-compose.dev.yml](./docker-compose.dev.yml) will provide you with a blaze instance to which the demo application will automatically connect.
 So getting started with the demo is as easy as installing all dependencies
 ``` shell
@@ -20,6 +21,7 @@ and finally running the demo application
 ``` shell
 npm run start
 ```
+-->
 
 ### Some Files you should see as usage reference
 - [app.module.ts](./src/app/app.module.ts)
