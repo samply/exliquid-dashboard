@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Condition, ResultRendererComponent } from '@samply/lens-core';
 import { UnrestrictedMeasure } from '@samply/lens-core';
 import { MessageService } from 'primeng/api';
@@ -19,7 +19,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
 
   private unfilteredMeasures: UnrestrictedMeasure[] = [];
   private whitelistDiagnosis: string[] = [];
-  public siteCount: number = 0;
+  public siteCount = 0;
 
   protected override handleUpdatedData(measures: UnrestrictedMeasure[]) {
     this.unfilteredMeasures = measures;
@@ -281,10 +281,6 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
     this.sendQuery();
   }
 
-  ngAfterViewInit() {
-    //
-  }
-
   compareDates = false;
 
   firstReport: siteReport[] = [];
@@ -382,13 +378,13 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
 
       report.other = 0;
 
-      let blood_serum = 0;
-      let whole_blood = 0;
-      let derivative_other = 0;
-      let buffy_coat = 0;
-      let blood_null = 0;
-      let tissue_other = 0;
-      let liquid_other = 0;
+/*       const blood_serum = 0;
+      const whole_blood = 0;
+      const derivative_other = 0;
+      const buffy_coat = 0;
+      const blood_null = 0;
+      const tissue_other = 0;
+      const liquid_other = 0; */
 
       report.detail.forEach((detail) => {
         let match = false;
@@ -481,7 +477,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
   }
 
   comparingDate: Date = new Date();
-  visible: boolean = false;
+  visible = false;
 
   showDialog() {
     this.visible = true;

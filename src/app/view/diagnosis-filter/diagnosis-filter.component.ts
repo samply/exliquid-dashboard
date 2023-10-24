@@ -1,4 +1,4 @@
-import { OnInit, Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { ICD10 } from '../../model/icd10';
 
 @Component({
@@ -6,11 +6,7 @@ import { ICD10 } from '../../model/icd10';
   templateUrl: './diagnosis-filter.component.html',
   styleUrls: ['./diagnosis-filter.component.css'],
 })
-export class DiagnosisFilterComponent implements OnInit {
-  constructor() {}
-
-  ngOnInit(): void {}
-
+export class DiagnosisFilterComponent {
   selectedDiagnosis: string[] = [];
 
   @Output()

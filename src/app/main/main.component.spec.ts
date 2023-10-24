@@ -8,7 +8,6 @@ import {
   Category,
   chartColors,
   ChipTransformPipe,
-  ColorScheme,
   LensConfig,
   LENS_CONFIG_TOKEN,
   primaryButtonColors,
@@ -30,10 +29,6 @@ const primaryButtonColors: primaryButtonColors = {
 };
 
 const chartColors: chartColors = {};
-
-const colorScheme = new ColorScheme().setPrimaryButtonColors(
-  primaryButtonColors
-);
 
 describe('MainComponent', () => {
   let component: MainComponent;
