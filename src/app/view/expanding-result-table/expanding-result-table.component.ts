@@ -378,7 +378,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
 
       report.other = 0;
 
-/*       const blood_serum = 0;
+      /*       const blood_serum = 0;
       const whole_blood = 0;
       const derivative_other = 0;
       const buffy_coat = 0;
