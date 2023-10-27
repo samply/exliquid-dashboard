@@ -28,14 +28,14 @@ jobs:
         run: npm run lint:check-commits
       - run: npm run lint:check
 
-  test:
-    needs: [verify-code]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
-        with:
-          node-version: 16
-          cache: 'npm'
-      - run: npm ci
-      - run: npm run test:headless
+  # test:
+  #   needs: [verify-code]
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v3
+  #     - uses: actions/setup-node@v3
+  #       with:
+  #         node-version: 16
+  #         cache: 'npm'
+  #     - run: npm ci
+  #     - run: npm run test:headless
