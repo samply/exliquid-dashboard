@@ -10,26 +10,20 @@ export const environment = {
   production: false,
   lensConfig: new LensConfig(
     [
-      new Beam(
-        'broker.ccp-it.dktk.dkfz.de',
-        new URL('https://dashboard.exliquid.ccp-it.dktk.dkfz.de/backend/'),
-        [
-          'mannheim',
-          'freiburg',
-          'muenchen-tum',
-          'frankfurt',
-          'berlin',
-          'dresden',
-          'mainz',
-          'muenchen-lmu',
-          'essen',
-        ]
-      ),
+      new Beam('broker.ccp-it.dktk.dkfz.de', new URL('http://localhost:8080'), [
+        'mannheim',
+        'freiburg',
+        'muenchen-tum',
+        'frankfurt',
+        'berlin',
+        'dresden',
+        'mainz',
+        'muenchen-lmu',
+        'essen',
+      ]),
     ],
     [exliquid, exliquid2],
-    true,
-    'EXLIQUID_STRAT_DEF_IN_INITIAL_POPULATION',
-    "codesystem SampleMaterialType: 'https://fhir.bbmri.de/CodeSystem/SampleMaterialType'\n"
+    true
   ),
 };
 
