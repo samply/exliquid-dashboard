@@ -25,8 +25,9 @@ import {
   TypescriptCatalogueFetcherService,
 } from '@samply/lens-core';
 
+import { CqlTranslatorService } from './service/cql-translator.service';
+
 import {
-  CqlTranslatorService,
   MeasurePassthroughService,
 } from '@samply/lens-core/cql';
 
