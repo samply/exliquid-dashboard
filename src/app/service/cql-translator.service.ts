@@ -11,8 +11,6 @@ import {
 
 import { formatDate } from '@angular/common';
 
-
-
 @Injectable({
   providedIn: 'root',
 })
@@ -26,12 +24,15 @@ export class CqlTranslatorService implements QueryTranslator {
     ['icd10', 'http://fhir.de/CodeSystem/bfarm/icd-10-gm'],
     ['loinc', 'http://loinc.org'],
     ['sampletype', 'http://fhir.de/CodeSystem/bfarm/icd-10-gm'],
-    ['exliquidSpecimen', 'http://dktk.dkfz.de/fhir/sid/exliquid-specimen']
+    ['exliquidSpecimen', 'http://dktk.dkfz.de/fhir/sid/exliquid-specimen'],
   ]);
 
   cqltemplate = new Map<string, string>([
-    ["samplingDate", "exists from [Specimen] S\nwhere FHIRHelpers.ToDateTime(S.collection.collected) between {{D1}} and {{D2}}"],
-    ]);
+    [
+      'samplingDate',
+      'exists from [Specimen] S\nwhere FHIRHelpers.ToDateTime(S.collection.collected) between {{D1}} and {{D2}}',
+    ],
+  ]);
 
   criterionMap = new Map<string, { type: string; alias?: string[] }>([
     ['samplingDate', { type: 'samplingDate' }],
@@ -54,9 +55,9 @@ export class CqlTranslatorService implements QueryTranslator {
       "codesystem SampleMaterialType: 'https://fhir.bbmri.de/CodeSystem/SampleMaterialType'\n" +
       '\n';
 
-      let singletons: string = (this.configuration.backendMeasureReplacement)
-      ? "EXLIQUID_STRAT_W_ALIQUOTS\n"
-      : "define InInitialPopulation:\nexists ExliquidSpecimenWithAliquot\n and:\n"
+    let singletons: string = this.configuration.backendMeasureReplacement
+      ? 'EXLIQUID_STRAT_DEF_IN_INITIAL_POPULATION\n'
+      : 'define InInitialPopulation:\nexists ExliquidSpecimenWithAliquot\n and:\n';
 
     query.children.forEach((criterion: Operation | Condition) => {
       singletons += this.getSingleton(criterion);
@@ -78,7 +79,7 @@ export class CqlTranslatorService implements QueryTranslator {
   }
 
   getSingleton(criterion: Operation | Condition): string {
-    let expression: string = '';
+    let expression = '';
     if (criterion instanceof Condition) {
       const myCriterion = this.criterionMap.get(criterion.key);
       if (myCriterion) {
@@ -86,31 +87,25 @@ export class CqlTranslatorService implements QueryTranslator {
         if (myCQL) {
           expression += '(';
           switch (myCriterion.type) {
-            case 'samplingDate':
-              {
-                if (
-                  typeof criterion.value == 'object' &&
-                  !(criterion.value instanceof Array) &&
-                  (criterion.value.min instanceof Date &&
-                    criterion.value.max instanceof Date)
-                )
-                  {
-                  expression = expression.slice(0, -1);
-                  expression += " and ("
-
+            case 'samplingDate': {
+              if (
+                typeof criterion.value == 'object' &&
+                !(criterion.value instanceof Array) &&
+                criterion.value.min instanceof Date &&
+                criterion.value.max instanceof Date
+              ) {
                 expression +=
-                this.substituteCQLExpressionDate(
-                  criterion.key,
-                  myCriterion.alias,
-                  myCQL,
-                  '',
-                  criterion.value.min as Date,
-                  criterion.value.max as Date
-                ) + ') and\n';
-                }
-                break;
-
+                  this.substituteCQLExpressionDate(
+                    criterion.key,
+                    myCriterion.alias,
+                    myCQL,
+                    '',
+                    criterion.value.min as Date,
+                    criterion.value.max as Date
+                  ) + ') and\n';
               }
+              break;
+            }
           }
         }
       }
@@ -201,16 +196,16 @@ export class CqlTranslatorService implements QueryTranslator {
       }
     }
     if (min != undefined) {
-      cqlString = cqlString.replace(new RegExp("{{D1}}"), min.toString())
+      cqlString = cqlString.replace(new RegExp('{{D1}}'), min.toString());
     }
     if (max != undefined) {
-      cqlString = cqlString.replace(new RegExp("{{D2}}"), max.toString())
+      cqlString = cqlString.replace(new RegExp('{{D2}}'), max.toString());
     }
     return cqlString;
   }
 
   getCodesystems(): string {
-    let codesystems: string = '';
+    let codesystems = '';
     this.codesystems.forEach((systems) => {
       codesystems += systems + '\n';
     });
@@ -219,8 +214,6 @@ export class CqlTranslatorService implements QueryTranslator {
     }
     return codesystems;
   }
-
-
 
   substituteCQLExpressionDate(
     key: string,
@@ -273,6 +266,4 @@ export class CqlTranslatorService implements QueryTranslator {
     }
     return cqlString;
   }
-
-
 }

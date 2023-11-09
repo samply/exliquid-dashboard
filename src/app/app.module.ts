@@ -27,9 +27,7 @@ import {
 
 import { CqlTranslatorService } from './service/cql-translator.service';
 
-import {
-  MeasurePassthroughService,
-} from '@samply/lens-core/cql';
+import { MeasurePassthroughService } from '@samply/lens-core/cql';
 
 import { SearchBarModule } from '@samply/lens-components/search-bar';
 import { CriteriaCatalogueModule } from '@samply/lens-components/criteria-catalogue';

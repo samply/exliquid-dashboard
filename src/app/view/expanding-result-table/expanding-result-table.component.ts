@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { Condition, ResultRendererComponent } from '@samply/lens-core';
+import { Condition, Measure, ResultRendererComponent } from '@samply/lens-core';
 import { UnrestrictedMeasure } from '@samply/lens-core';
 import { MessageService } from 'primeng/api';
 
@@ -22,6 +22,9 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
   public siteCount = 0;
 
   protected override handleUpdatedData(measures: UnrestrictedMeasure[]) {
+    console.log('Update');
+    console.log(measures);
+
     this.unfilteredMeasures = measures;
 
     const tmpArray: siteReport[] = [];
