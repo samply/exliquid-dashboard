@@ -22,9 +22,6 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
   public siteCount = 0;
 
   protected override handleUpdatedData(measures: UnrestrictedMeasure[]) {
-    console.log('Update');
-    console.log(measures);
-
     this.unfilteredMeasures = measures;
 
     const tmpArray: siteReport[] = [];
