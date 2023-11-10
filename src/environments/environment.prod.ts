@@ -12,9 +12,7 @@ export const environment = {
     [
       new Beam(
         'broker.ccp-it.dktk.dkfz.de',
-        new URL(
-          'https://https://dashboard.exliquid.ccp-it.dktk.dkfz.de/backend'
-        ),
+        new URL('https://dashboard.exliquid.ccp-it.dktk.dkfz.de/backend'),
         [
           'mannheim',
           'freiburg',
