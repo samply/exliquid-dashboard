@@ -264,14 +264,14 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
     this.queryService.send().catch((err) => {
       console.error(err);
       confirm(
-        'The connection to the central components was not succesfully. Please try again in a few minutes!'
+        'Could not connect to the central components. Please try again in a few minutes!'
       );
       this.messageService.add({
         key: 'bc',
         severity: 'error',
         summary: 'Error',
         detail:
-          'The connection to the central components were not succesfully. Please try again in a few minutes!',
+          'Could not connect to the central components. Please try again in a few minutes!',
       });
     });
   }
