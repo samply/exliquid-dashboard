@@ -62,9 +62,9 @@ export class CqlTranslatorService implements QueryTranslator {
         'define InInitialPopulation:\nexists ExliquidSpecimenWithAliquot\n and:\n';
     */
     let singletons: string = this.configuration.backendMeasureReplacement
-      ? // ? 'EXLIQUID_STRAT_DEF_IN_INITIAL_POPULATION\n'
-        'EXLIQUID_STRAT_W_ALIQUOTS\n'
-      : 'define InInitialPopulation:\nexists ExliquidSpecimenWithAliquot\n and:\n';
+    // ? 'EXLIQUID_STRAT_DEF_IN_INITIAL_POPULATION\n'
+    ? 'EXLIQUID_STRAT_W_ALIQUOTS\n'
+    : 'define InInitialPopulation:\nexists ExliquidSpecimenWithAliquot\n and:\n';
 
     query.children.forEach((criterion: Operation | Condition) => {
       singletons += this.getSingleton(criterion);
