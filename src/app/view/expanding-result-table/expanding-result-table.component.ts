@@ -31,7 +31,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
       const diagnosisDetail: diagnosisDetail[] = [];
       let specimen = 0;
       let plasma = 0;
-      let pbmc = 0;      
+      let pbmc = 0;
       let other = 0;
 
       let blood_serum = 0;
@@ -100,7 +100,8 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
                   element.diagnosis == stratum.component[0].value.text
               );
               if (tmpOb != undefined) {
-                if (stratum.component[1].value.text == 'blood-plasma') {tmpOb
+                if (stratum.component[1].value.text == 'blood-plasma') {
+                  tmpOb;
                   plasma = plasma + stratum.population[0].count;
                   tmpOb.plasma = stratum.population[0].count;
                 } else if (
@@ -140,7 +141,6 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
                   tmpOb.buffyCoat =
                     tmpOb.buffyCoat + stratum.population[0].count;
                   */
-                  
                 } else if (stratum.component[1].value.text == 'tissue-other') {
                   other = other + stratum.population[0].count;
                   tmpOb.other = tmpOb.other + stratum.population[0].count;
@@ -328,7 +328,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
       samplesSecond: secondReport[i].samples,
       plasmaSecond: secondReport[i].plasma,
       pbmcSecond: secondReport[i].pbmc,
-      buffyCoatSecond: secondReport[i].buffyCoat
+      buffyCoatSecond: secondReport[i].buffyCoat,
     }));
 
     reports.forEach((element) => {
