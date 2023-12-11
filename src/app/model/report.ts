@@ -8,7 +8,7 @@ export interface diagnosisDetail {
   blood_serum: number;
   whole_blood: number;
   derivative_other: number;
-  buffy_coat: number;
+  buffyCoat: number;
   blood_null: number;
   tissue_other: number;
   liquid_other: number;
@@ -27,6 +27,7 @@ export interface siteReport {
   samples: number;
   plasma: number;
   pbmc: number;
+  buffyCoat: number;
   other: number;
 }
 
@@ -38,6 +39,7 @@ export interface combinedSiteReport {
   samples: number;
   plasma: number;
   pbmc: number;
+  buffyCoat: number;
   other: number;
   detailSecond: Array<diagnosisDetail>;
   diagnosisSecond: number;
@@ -45,4 +47,5 @@ export interface combinedSiteReport {
   samplesSecond: number;
   plasmaSecond: number;
   pbmcSecond: number;
+  buffyCoatSecond: number;
 }
