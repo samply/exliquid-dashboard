@@ -32,6 +32,8 @@
             [value]="plasma.toString()"></p-badge><p-sortIcon field="plasma"></p-sortIcon></th>
         <th pSortableColumn="pbmc" class="text-center">PBMC <p-badge [value]="pbmc.toString()"></p-badge><p-sortIcon
             field="pbmc"></p-sortIcon></th>
+        <th pSortableColumn="buffyCoat" class="text-center">Buffy Coat<p-badge [value]="buffyCoat.toString()"></p-badge><p-sortIcon
+            field="buffyCoat"></p-sortIcon></th>
         <th pSortableColumn="other" class="text-center">Other Samples <p-badge
             [value]="other.toString()"></p-badge><p-sortIcon field="other"></p-sortIcon></th>
       </tr>
@@ -117,7 +119,22 @@
         </td>
         <td>
           <div class="flex gap-3 justify-content-center">
+            <span>{{report.buffyCoat}}</span>
+            <span *ngIf="compareDates" class="difference"
+              [classList]="report.buffyCoatSecond - report.buffyCoat <= 0 ? 'green' : 'red'">
+              <span *ngIf="report.buffyCoatSecond - report.buffyCoat < 0">
+                +{{report.buffyCoat - report.buffyCoatSecond}}
+              </span>
+              <span *ngIf="report.buffyCoatSecond - report.buffyCoat > 0">
+                {{report.buffyCoat - report.buffyCoatSecond}}
+              </span>
+            </span>
+          </div>
+        </td>
+        <td>
+          <div class="flex gap-3 justify-content-center">
             <span>{{report.other}}</span>
+            <!-- wat? @TODO -->
             <span *ngIf="compareDates" class="difference"
               [classList]="report.pbmcSecond - report.other <= 0 ? 'green' : 'red'">
               <span *ngIf="report.pbmcSecond - report.other < 0">
@@ -200,6 +217,20 @@
           </td>
           <td>
             <div class="flex gap-3 justify-content-center">
+              <span>{{detail.buffyCoat}}</span>
+              <span *ngIf="compareDates" class="difference"
+                [classList]="report.detailSecond[i].buffyCoat - detail.buffyCoat <= 0 ? 'green' : 'red'">
+                <span *ngIf="report.detailSecond[i].buffyCoat - detail.buffyCoat > 0">
+                  {{detail.buffyCoat - report.detailSecond[i].buffyCoat}}
+                </span>
+                <span *ngIf="report.detailSecond[i].buffyCoat - detail.buffyCoat < 0">
+                  +{{detail.buffyCoat - report.detailSecond[i].buffyCoat}}
+                </span>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="flex gap-3 justify-content-center">
               <div>
                 <div *ngIf="detail.other > 0">
                   <p-panel header="Other Samples {{detail.other}}" [toggleable]="true" [collapsed]="true"
@@ -208,7 +239,7 @@
                       <p *ngIf="detail.whole_blood > 0">Whoole Blood: {{detail.whole_blood}}</p>
                       <p *ngIf="detail.blood_serum > 0">Blood Serum: {{detail.blood_serum}}</p>
                       <p *ngIf="detail.derivative_other > 0">Derivative Other: {{detail.derivative_other}}</p>
-                      <p *ngIf="detail.buffy_coat > 0">Buffy Coat: {{detail.buffy_coat}}</p>
+                      <!-- <p *ngIf="detail.buffyCoat > 0">Buffy Coat: {{detail.buffyCoat}}</p> -->
                       <p *ngIf="detail.blood_null > 0">Unknown: {{detail.blood_null}}</p>
                       <p *ngIf="detail.tissue_other > 0">Tissue Other: {{detail.tissue_other}}</p>
                       <p *ngIf="detail.liquid_other > 0">Liquide Other: {{detail.liquid_other}}</p>

@@ -31,13 +31,13 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
       const diagnosisDetail: diagnosisDetail[] = [];
       let specimen = 0;
       let plasma = 0;
-      let pbmc = 0;
+      let pbmc = 0;      
       let other = 0;
 
       let blood_serum = 0;
       let whole_blood = 0;
       let derivative_other = 0;
-      let buffy_coat = 0;
+      let buffyCoat = 0;
       let blood_null = 0;
       let tissue_other = 0;
       let liquid_other = 0;
@@ -83,7 +83,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
                   blood_serum: 0,
                   whole_blood: 0,
                   derivative_other: 0,
-                  buffy_coat: 0,
+                  buffyCoat: 0,
                   blood_null: 0,
                   tissue_other: 0,
                   liquid_other: 0,
@@ -100,7 +100,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
                   element.diagnosis == stratum.component[0].value.text
               );
               if (tmpOb != undefined) {
-                if (stratum.component[1].value.text == 'blood-plasma') {
+                if (stratum.component[1].value.text == 'blood-plasma') {tmpOb
                   plasma = plasma + stratum.population[0].count;
                   tmpOb.plasma = stratum.population[0].count;
                 } else if (
@@ -131,11 +131,16 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
                   tmpOb.derivative_other =
                     tmpOb.derivative_other + stratum.population[0].count;
                 } else if (stratum.component[1].value.text == 'buffy-coat') {
+                  buffyCoat = buffyCoat + stratum.population[0].count;
+                  tmpOb.buffyCoat = stratum.population[0].count;
+                  /*
                   other = other + stratum.population[0].count;
                   tmpOb.other = tmpOb.other + stratum.population[0].count;
-                  buffy_coat = buffy_coat + stratum.population[0].count;
-                  tmpOb.buffy_coat =
-                    tmpOb.buffy_coat + stratum.population[0].count;
+                  buffyCoat = buffyCoat + stratum.population[0].count;
+                  tmpOb.buffyCoat =
+                    tmpOb.buffyCoat + stratum.population[0].count;
+                  */
+                  
                 } else if (stratum.component[1].value.text == 'tissue-other') {
                   other = other + stratum.population[0].count;
                   tmpOb.other = tmpOb.other + stratum.population[0].count;
@@ -176,7 +181,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
                     blood_serum: 0,
                     whole_blood: 0,
                     derivative_other: 0,
-                    buffy_coat: 0,
+                    buffyCoat: 0,
                     blood_null: 0,
                     tissue_other: 0,
                     liquid_other: 0,
@@ -197,7 +202,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
                     blood_serum: 0,
                     whole_blood: 0,
                     derivative_other: 0,
-                    buffy_coat: 0,
+                    buffyCoat: 0,
                     blood_null: 0,
                     tissue_other: 0,
                     liquid_other: 0,
@@ -219,7 +224,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
                     blood_serum: 0,
                     whole_blood: 0,
                     derivative_other: 0,
-                    buffy_coat: 0,
+                    buffyCoat: 0,
                     blood_null: 0,
                     tissue_other: 0,
                     liquid_other: 0,
@@ -238,6 +243,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
         patient: patient,
         plasma: plasma,
         pbmc: pbmc,
+        buffyCoat: buffyCoat,
         other: other,
         detail: diagnosisDetail,
       });
@@ -294,6 +300,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
   samples = 0;
   plasma = 0;
   pbmc = 0;
+  buffyCoat = 0;
   other = 0;
 
   combineReports(firstReport: siteReport[], secondReport: siteReport[]) {
@@ -313,6 +320,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
       samples: firstReport[i].samples,
       plasma: firstReport[i].plasma,
       pbmc: firstReport[i].pbmc,
+      buffyCoat: firstReport[i].buffyCoat,
       other: firstReport[i].other,
       detailSecond: secondReport[i].detail,
       diagnosisSecond: secondReport[i].diagnosis,
@@ -320,6 +328,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
       samplesSecond: secondReport[i].samples,
       plasmaSecond: secondReport[i].plasma,
       pbmcSecond: secondReport[i].pbmc,
+      buffyCoatSecond: secondReport[i].buffyCoat
     }));
 
     reports.forEach((element) => {
@@ -381,7 +390,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
       /*       const blood_serum = 0;
       const whole_blood = 0;
       const derivative_other = 0;
-      const buffy_coat = 0;
+      const buffyCoat = 0;
       const blood_null = 0;
       const tissue_other = 0;
       const liquid_other = 0; */
