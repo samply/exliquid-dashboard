@@ -31,3 +31,27 @@
     color: red;
   }
   
+
+  .container {
+    display: flex;
+    flex-direction: column; /* Stack elements vertically */
+    align-items: flex-start; /* Align items to the start horizontally */
+    width: 100%; /* Optional: Ensures full container width */
+}
+
+.top-element {
+    width: 100%; /* Top element width */
+}
+
+.wide {
+  width: 100%;
+}
+
+.wide-button {
+    width: 100%; /* Bottom button is wider */
+    margin-top: 10px; /* Adds space between top element and button */
+}
+
+.date {
+  margin-right: 50px;
+}

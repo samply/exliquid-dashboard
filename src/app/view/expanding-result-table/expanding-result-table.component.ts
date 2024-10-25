@@ -248,7 +248,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
 
     this.reports = this.combineReports(this.firstReport, this.secondReport);
     this.filter();
-    this.siteCount = Math.round((100 / 9) * this.reports.length);
+    this.siteCount = Math.round((100 / 8) * this.reports.length);
     this.calcHeader();
   }
 
@@ -264,15 +264,8 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
     this.queryService.send().catch((err) => {
       console.error(err);
       confirm(
-        'The connection to the central components was not succesfully. Please try again in a few minutes!'
+        'We’re having trouble connecting to our central services. Please try reloading the page. If the issue persists, check back in a few minutes.'
       );
-      this.messageService.add({
-        key: 'bc',
-        severity: 'error',
-        summary: 'Error',
-        detail:
-          'The connection to the central components were not succesfully. Please try again in a few minutes!',
-      });
     });
   }
 
