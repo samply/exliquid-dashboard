@@ -248,7 +248,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
 
     this.reports = this.combineReports(this.firstReport, this.secondReport);
     this.filter();
-    this.siteCount = Math.round((100 / 8) * this.reports.length);
+    this.siteCount = Math.round((100 / 9) * this.reports.length);
     this.calcHeader();
   }
 

@@ -21,6 +21,7 @@ export const environment = {
         'muenchen-lmu',
         'essen',
         'patrick-skowronek-dev',
+        'luebeck'
       ]),
     ],
     [exliquid, exliquid2],
