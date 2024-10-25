@@ -13,6 +13,7 @@ const DIAGNOSIS_REGEX = /C|D0|D4|D37|D38|D39/gm;
 export class MainComponent {
   private siteHeaders: Map<string, string> = new Map<string, string>()
     .set('berlin', 'Berlin')
+    .set('berlin-test', 'Berlin')
     .set('bonn', 'Bonn')
     .set('dresden', 'Dresden')
     .set('essen', 'Essen')

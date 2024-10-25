@@ -15,7 +15,7 @@ export const environment = {
         'freiburg',
         'muenchen-tum',
         'frankfurt',
-        'berlin',
+        'berlin-test',
         'dresden',
         'mainz',
         'muenchen-lmu',

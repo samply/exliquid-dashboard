@@ -325,6 +325,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
     reports.forEach((element) => {
       switch (element.site) {
         case 'berlin':
+        case 'berlin-test':
           element.site = 'Berlin';
           break;
         case 'dresden':
