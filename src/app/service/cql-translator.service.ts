@@ -32,10 +32,16 @@ export class CqlTranslatorService implements QueryTranslator {
       'samplingDate',
       'exists from [Specimen] S\nwhere FHIRHelpers.ToDateTime(S.collection.collected) between {{D1}} and {{D2}}',
     ],
+    [
+      'sampleStatus',
+      "exists from [Specimen] S\nwhere S.status = 'available'",
+    ],
   ]);
 
   criterionMap = new Map<string, { type: string; alias?: string[] }>([
     ['samplingDate', { type: 'samplingDate' }],
+    ['sampleStatus', { type: 'sampleStatus' }],
+
   ]);
 
   criteria!: Criteria;
@@ -88,6 +94,67 @@ export class CqlTranslatorService implements QueryTranslator {
         if (myCQL) {
           expression += '(';
           switch (myCriterion.type) {
+            case 'sampleStatus': {
+              if (typeof criterion.value === 'string') {
+                if (criterion.value.slice(-1) === '%') {
+                  const mykey = criterion.value.slice(0, -2);
+                  if (this.criteria.values != undefined) {
+                    let expandedValues = this.criteria.values
+                      .filter((value) => value.key.indexOf(mykey) != -1)
+                      .map((value) => value.key);
+                    expression += this.getSingleton(
+                      new Condition(
+                        criterion.key,
+                        criterion.type,
+                        criterion.system,
+                        expandedValues
+                      )
+                    ).substring(1);
+                  }
+                } else {
+                  expression +=
+                    this.substituteCQLExpression(
+                      criterion.key,
+                      myCriterion.alias,
+                      myCQL,
+                      criterion.value as string
+                    ) + ') and\n';
+                }
+              }
+              if (typeof criterion.value === 'boolean') {
+                expression +=
+                  this.substituteCQLExpression(
+                    criterion.key,
+                    myCriterion.alias,
+                    myCQL
+                  ) + ') and\n';
+              }
+              if (criterion.value instanceof Array<string>) {
+                if (criterion.value.length === 1) {
+                  expression +=
+                    this.substituteCQLExpression(
+                      criterion.key,
+                      myCriterion.alias,
+                      myCQL,
+                      criterion.value[0]
+                    ) + ') and\n';
+                } else {
+                  criterion.value.forEach((value: string) => {
+                    expression +=
+                      '(' +
+                      this.substituteCQLExpression(
+                        criterion.key,
+                        myCriterion.alias,
+                        myCQL,
+                        value
+                      ) +
+                      ') or\n';
+                  });
+                  expression = expression.slice(0, -4) + ') and\n';
+                }
+              }
+              break;
+            }
             case 'samplingDate': {
               if (
                 typeof criterion.value == 'object' &&

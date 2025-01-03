@@ -1,5 +1,10 @@
 import { Component, inject } from '@angular/core';
-import { Condition, Measure, ResultRendererComponent } from '@samply/lens-core';
+import {
+  Condition,
+  Measure,
+  Operation,
+  ResultRendererComponent,
+} from '@samply/lens-core';
 import { UnrestrictedMeasure } from '@samply/lens-core';
 import { MessageService } from 'primeng/api';
 
@@ -20,6 +25,8 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
   private unfilteredMeasures: UnrestrictedMeasure[] = [];
   private whitelistDiagnosis: string[] = [];
   public siteCount = 0;
+
+  public checkedAvailable = false;
 
   protected override handleUpdatedData(measures: UnrestrictedMeasure[]) {
     this.unfilteredMeasures = measures;
@@ -243,7 +250,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
       });
     });
 
-    this.firstReport = tmpArray;
+    this.firstReport = this.sortReportByDiagnosis(tmpArray);
     this.secondReport = tmpArray;
 
     this.reports = this.combineReports(this.firstReport, this.secondReport);
@@ -255,12 +262,25 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
   sendQuery() {
     this.queryService.clear();
     this.siteCount = 0;
-    this.queryService.create(
-      new Condition('samplingDate', 'BETWEEN', '', {
+
+    let query!: Operation | Condition;
+
+    if (this.checkedAvailable) {
+      query = new Operation('AND', [
+        new Condition('samplingDate', 'BETWEEN', '', {
+          min: new Date('2021-01-01'),
+          max: this.comparingDate,
+        }),
+        new Condition('sampleStatus', 'EQUALS', '', 'available', 'available'),
+      ]);
+    } else {
+      query = new Condition('samplingDate', 'BETWEEN', '', {
         min: new Date('2021-01-01'),
         max: this.comparingDate,
-      })
-    );
+      });
+    }
+
+    this.queryService.create(query);
     this.queryService.send().catch((err) => {
       console.error(err);
       confirm(
@@ -270,7 +290,6 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
   }
 
   runButton() {
-    console.log('Run Query');
     this.sendQuery();
   }
 
@@ -471,9 +490,17 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
   }
 
   comparingDate: Date = new Date();
+
   visible = false;
 
   showDialog() {
     this.visible = true;
+  }
+
+  sortReportByDiagnosis(report: siteReport[]): siteReport[] {
+    report.forEach((element) => {
+      element.detail.sort((left, right) => (left > right ? 1 : -1));
+    });
+    return report;
   }
 }
