@@ -17,6 +17,7 @@ export const environment = {
         'berlin-test',
         'dresden',
         'mainz',
+        'mannheim',
         'essen',
         'luebeck'
       ]),

@@ -84,15 +84,15 @@ export class CqlTranslatorService implements QueryTranslator {
     //     " where (S.identifier.system contains 'http://dktk.dkfz.de/fhir/sid/exliquid-specimen')\n" 
     // }
 
-    // console.log(
-    //   cqlHeader +
-    //     this.getCodesystems() +
-    //     'context Patient\n' +
-    //     this.configuration.resultRequests
-    //       .map((request) => request.cql)
-    //       .join('') +
-    //     singletons
-    // );
+    console.log(
+      cqlHeader +
+        this.getCodesystems() +
+        'context Patient\n' +
+        this.configuration.resultRequests
+          .map((request) => request.cql)
+          .join('') +
+        singletons
+    );
 
     return (
       cqlHeader +

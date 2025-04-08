@@ -167,9 +167,6 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
                   tmpOb.blood_serum =
                     tmpOb.blood_serum + stratum.population[0].count;
                 } else {
-                  console.log('Other Sample Type');
-                  console.log(stratum.component[1].value.text);
-                  console.log('Count: ' + stratum.population[0].count);
                   other = other + stratum.population[0].count;
                   tmpOb.other = tmpOb.other + stratum.population[0].count;
                 }
