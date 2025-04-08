@@ -84,8 +84,8 @@ export const exliquid2 = {
         },
         criteria: {
           language: 'text/cql-identifier',
-          expression: 'ExliquidSpecimen',
-          // expression: 'ExliquidSpecimenWithAliquot',
+          // expression: 'ExliquidSpecimen',
+          expression: 'ExliquidSpecimenWithAliquot',
         },
       },
     ],
@@ -126,6 +126,6 @@ export const exliquid2 = {
       },
     ],
   },
-  cql: 'EXLIQUID_CQL_SPECIMEN DKTK_REPLACE_SPECIMEN_STRATIFIER ',
+  cql: 'EXLIQUID_CQL_SPECIMEN ',
   // cql: 'EXLIQUID_ALIQUOTS_CQL_SPECIMEN',
 };
