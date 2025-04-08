@@ -32,16 +32,12 @@ export class CqlTranslatorService implements QueryTranslator {
       'samplingDate',
       'exists from [Specimen] S\nwhere FHIRHelpers.ToDateTime(S.collection.collected) between {{D1}} and {{D2}}',
     ],
-    [
-      'sampleStatus',
-      "exists from [Specimen] S\nwhere S.status = 'available'",
-    ],
+    ['sampleStatus', "exists from [Specimen] S\nwhere S.status = 'available'"],
   ]);
 
   criterionMap = new Map<string, { type: string; alias?: string[] }>([
     ['samplingDate', { type: 'samplingDate' }],
     ['sampleStatus', { type: 'sampleStatus' }],
-
   ]);
 
   criteria!: Criteria;
@@ -64,7 +60,7 @@ export class CqlTranslatorService implements QueryTranslator {
     let singletons: string = this.configuration.backendMeasureReplacement
       ? 'EXLIQUID_STRAT_DEF_IN_INITIAL_POPULATION\n'
       : // ? 'EXLIQUID_STRAT_W_ALIQUOTS\n'
-        'define InInitialPopulation:\nexists ExliquidSpecimenWithAliquot\n and:\n';
+        'define InInitialPopulation:\nexists ExliquidSpecimenWithAliquot \n and:\n';
 
     query.children.forEach((criterion: Operation | Condition) => {
       singletons += this.getSingleton(criterion);
@@ -75,6 +71,28 @@ export class CqlTranslatorService implements QueryTranslator {
     } else {
       singletons = singletons.slice(0, -5);
     }
+
+    // if (singletons.includes("S.status = 'available'")) {
+    //   this.configuration.resultRequests[1].cql =
+    //     this.configuration.resultRequests[1].cql +
+    //     ' from [Specimen] S\n' +
+    //     " where (S.identifier.system contains 'http://dktk.dkfz.de/fhir/sid/exliquid-specimen'\n) and (S.status = 'available')"
+    // } else {
+    //   this.configuration.resultRequests[1].cql =
+    //     this.configuration.resultRequests[1].cql +
+    //     ' from [Specimen] S\n' +
+    //     " where (S.identifier.system contains 'http://dktk.dkfz.de/fhir/sid/exliquid-specimen')\n" 
+    // }
+
+    // console.log(
+    //   cqlHeader +
+    //     this.getCodesystems() +
+    //     'context Patient\n' +
+    //     this.configuration.resultRequests
+    //       .map((request) => request.cql)
+    //       .join('') +
+    //     singletons
+    // );
 
     return (
       cqlHeader +

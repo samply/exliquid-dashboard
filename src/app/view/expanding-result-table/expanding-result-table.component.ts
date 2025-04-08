@@ -255,7 +255,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
 
     this.reports = this.combineReports(this.firstReport, this.secondReport);
     this.filter();
-    this.siteCount = Math.round((100 / 9) * this.reports.length);
+    this.siteCount = Math.round((100 / 7) * this.reports.length);
     this.calcHeader();
   }
 
@@ -365,7 +365,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
           element.site = 'München(TUM)';
           break;
         case 'luebeck':
-          element.site = 'Universitätsklinikum Schleswig-Holstein(UKSH)';
+          element.site = 'UKSH (Lübeck)';
           break;
         case 'heidelberg':
           element.site = 'Heidelberg';
