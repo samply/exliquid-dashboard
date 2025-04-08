@@ -48,6 +48,8 @@ import { MessagesModule } from 'primeng/messages';
 import { ToggleButtonModule } from 'primeng/togglebutton';
 import { FormsModule } from '@angular/forms';
 import { ProgressBarModule } from 'primeng/progressbar';
+import { CheckboxModule } from 'primeng/checkbox';
+
 
 const routes: Routes = [{ path: '', component: MainComponent }];
 
@@ -77,6 +79,7 @@ const routes: Routes = [{ path: '', component: MainComponent }];
     ChartJsModule,
     ButtonModule,
     BadgeModule,
+    CheckboxModule,
     FormsModule,
     TableModule,
     MultiSelectModule,

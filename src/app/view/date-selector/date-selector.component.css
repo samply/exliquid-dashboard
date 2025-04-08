@@ -4,4 +4,8 @@
   ::ng-deep .toggleButtonUnchecked {
     background-color: var(--gray-600) !important;
   }
+
+  .wide {
+    width: 100%;
+  }
   

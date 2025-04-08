@@ -1,5 +1,10 @@
 import { Component, inject } from '@angular/core';
-import { Condition, Measure, ResultRendererComponent } from '@samply/lens-core';
+import {
+  Condition,
+  Measure,
+  Operation,
+  ResultRendererComponent,
+} from '@samply/lens-core';
 import { UnrestrictedMeasure } from '@samply/lens-core';
 import { MessageService } from 'primeng/api';
 
@@ -20,6 +25,8 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
   private unfilteredMeasures: UnrestrictedMeasure[] = [];
   private whitelistDiagnosis: string[] = [];
   public siteCount = 0;
+
+  public checkedAvailable = false;
 
   protected override handleUpdatedData(measures: UnrestrictedMeasure[]) {
     this.unfilteredMeasures = measures;
@@ -249,41 +256,46 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
       });
     });
 
-    this.firstReport = tmpArray;
+    this.firstReport = this.sortReportByDiagnosis(tmpArray);
     this.secondReport = tmpArray;
 
     this.reports = this.combineReports(this.firstReport, this.secondReport);
     this.filter();
-    this.siteCount = Math.round((100 / 9) * this.reports.length);
+    this.siteCount = Math.round((100 / 7) * this.reports.length);
     this.calcHeader();
   }
 
   sendQuery() {
     this.queryService.clear();
     this.siteCount = 0;
-    this.queryService.create(
-      new Condition('samplingDate', 'BETWEEN', '', {
+
+    let query!: Operation | Condition;
+
+    if (this.checkedAvailable) {
+      query = new Operation('AND', [
+        new Condition('samplingDate', 'BETWEEN', '', {
+          min: new Date('2021-01-01'),
+          max: this.comparingDate,
+        }),
+        new Condition('sampleStatus', 'EQUALS', '', 'available', 'available'),
+      ]);
+    } else {
+      query = new Condition('samplingDate', 'BETWEEN', '', {
         min: new Date('2021-01-01'),
         max: this.comparingDate,
-      })
-    );
+      });
+    }
+
+    this.queryService.create(query);
     this.queryService.send().catch((err) => {
       console.error(err);
       confirm(
-        'Could not connect to the central components. Please try again in a few minutes!'
+        'We’re having trouble connecting to our central services. Please try reloading the page. If the issue persists, check back in a few minutes.'
       );
-      this.messageService.add({
-        key: 'bc',
-        severity: 'error',
-        summary: 'Error',
-        detail:
-          'Could not connect to the central components. Please try again in a few minutes!',
-      });
     });
   }
 
   runButton() {
-    console.log('Run Query');
     this.sendQuery();
   }
 
@@ -334,6 +346,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
     reports.forEach((element) => {
       switch (element.site) {
         case 'berlin':
+        case 'berlin-test':
           element.site = 'Berlin';
           break;
         case 'dresden':
@@ -361,7 +374,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
           element.site = 'München(TUM)';
           break;
         case 'luebeck':
-          element.site = 'Universitätsklinikum Schleswig-Holstein(UKSH)';
+          element.site = 'UKSH (Lübeck)';
           break;
         case 'heidelberg':
           element.site = 'Heidelberg';
@@ -486,9 +499,17 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
   }
 
   comparingDate: Date = new Date();
+
   visible = false;
 
   showDialog() {
     this.visible = true;
+  }
+
+  sortReportByDiagnosis(report: siteReport[]): siteReport[] {
+    report.forEach((element) => {
+      element.detail.sort((left, right) => (left > right ? 1 : -1));
+    });
+    return report;
   }
 }

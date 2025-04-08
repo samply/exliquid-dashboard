@@ -9,11 +9,23 @@
           <div class="mr-5 ml-2">
             <app-diagnosis-filter (filterEvent)="addFilter($event)"></app-diagnosis-filter>
           </div>
+          <div class="wide flex date">
           <app-date-selector (toggleCompareData)="toggleCompareData($event)"></app-date-selector>
-          <div>
-            <!-- <p-button label="Run Query" styleClass="p-button-raised p-button-secondary" (onClick)="runButton()"></p-button> -->
-            <p-button label="Run Query" styleClass="p-button-raised p-button-success" (onClick)="runButton()"></p-button>
+        </div>
+        <!-- <div class="wide flex">
+          <p-checkbox 
+    [(ngModel)]="checkedAvailable" 
+    [binary]="true" 
+    inputId="binary" />
+    <label>Samples Available</label>
+        </div> -->
+          <div class="container">
+            <div class="top-element">
+            <p-button label="Run Query" styleClass="p-button-raised p-button-success" (onClick)="runButton()" ></p-button>
+          </div>
+          <div class="wide-button">
             <p-progressBar [value]="this.siteCount"></p-progressBar>
+          </div>
           </div>
         </div>
       </div>

@@ -32,10 +32,12 @@ export class CqlTranslatorService implements QueryTranslator {
       'samplingDate',
       'exists from [Specimen] S\nwhere FHIRHelpers.ToDateTime(S.collection.collected) between {{D1}} and {{D2}}',
     ],
+    ['sampleStatus', "exists from [Specimen] S\nwhere S.status = 'available'"],
   ]);
 
   criterionMap = new Map<string, { type: string; alias?: string[] }>([
     ['samplingDate', { type: 'samplingDate' }],
+    ['sampleStatus', { type: 'sampleStatus' }],
   ]);
 
   criteria!: Criteria;
@@ -55,16 +57,10 @@ export class CqlTranslatorService implements QueryTranslator {
       "codesystem SampleMaterialType: 'https://fhir.bbmri.de/CodeSystem/SampleMaterialType'\n" +
       '\n';
 
-    /*
     let singletons: string = this.configuration.backendMeasureReplacement
       ? 'EXLIQUID_STRAT_DEF_IN_INITIAL_POPULATION\n'
       : // ? 'EXLIQUID_STRAT_W_ALIQUOTS\n'
-        'define InInitialPopulation:\nexists ExliquidSpecimenWithAliquot\n and:\n';
-    */
-    let singletons: string = this.configuration.backendMeasureReplacement
-      ? // ? 'EXLIQUID_STRAT_DEF_IN_INITIAL_POPULATION\n'
-        'EXLIQUID_STRAT_W_ALIQUOTS\n'
-      : 'define InInitialPopulation:\nexists ExliquidSpecimenWithAliquot\n and:\n';
+        'define InInitialPopulation:\nexists ExliquidSpecimenWithAliquot \n and:\n';
 
     query.children.forEach((criterion: Operation | Condition) => {
       singletons += this.getSingleton(criterion);
@@ -75,6 +71,28 @@ export class CqlTranslatorService implements QueryTranslator {
     } else {
       singletons = singletons.slice(0, -5);
     }
+
+    // if (singletons.includes("S.status = 'available'")) {
+    //   this.configuration.resultRequests[1].cql =
+    //     this.configuration.resultRequests[1].cql +
+    //     ' from [Specimen] S\n' +
+    //     " where (S.identifier.system contains 'http://dktk.dkfz.de/fhir/sid/exliquid-specimen'\n) and (S.status = 'available')"
+    // } else {
+    //   this.configuration.resultRequests[1].cql =
+    //     this.configuration.resultRequests[1].cql +
+    //     ' from [Specimen] S\n' +
+    //     " where (S.identifier.system contains 'http://dktk.dkfz.de/fhir/sid/exliquid-specimen')\n" 
+    // }
+
+    // console.log(
+    //   cqlHeader +
+    //     this.getCodesystems() +
+    //     'context Patient\n' +
+    //     this.configuration.resultRequests
+    //       .map((request) => request.cql)
+    //       .join('') +
+    //     singletons
+    // );
 
     return (
       cqlHeader +
@@ -94,6 +112,67 @@ export class CqlTranslatorService implements QueryTranslator {
         if (myCQL) {
           expression += '(';
           switch (myCriterion.type) {
+            case 'sampleStatus': {
+              if (typeof criterion.value === 'string') {
+                if (criterion.value.slice(-1) === '%') {
+                  const mykey = criterion.value.slice(0, -2);
+                  if (this.criteria.values != undefined) {
+                    let expandedValues = this.criteria.values
+                      .filter((value) => value.key.indexOf(mykey) != -1)
+                      .map((value) => value.key);
+                    expression += this.getSingleton(
+                      new Condition(
+                        criterion.key,
+                        criterion.type,
+                        criterion.system,
+                        expandedValues
+                      )
+                    ).substring(1);
+                  }
+                } else {
+                  expression +=
+                    this.substituteCQLExpression(
+                      criterion.key,
+                      myCriterion.alias,
+                      myCQL,
+                      criterion.value as string
+                    ) + ') and\n';
+                }
+              }
+              if (typeof criterion.value === 'boolean') {
+                expression +=
+                  this.substituteCQLExpression(
+                    criterion.key,
+                    myCriterion.alias,
+                    myCQL
+                  ) + ') and\n';
+              }
+              if (criterion.value instanceof Array<string>) {
+                if (criterion.value.length === 1) {
+                  expression +=
+                    this.substituteCQLExpression(
+                      criterion.key,
+                      myCriterion.alias,
+                      myCQL,
+                      criterion.value[0]
+                    ) + ') and\n';
+                } else {
+                  criterion.value.forEach((value: string) => {
+                    expression +=
+                      '(' +
+                      this.substituteCQLExpression(
+                        criterion.key,
+                        myCriterion.alias,
+                        myCQL,
+                        value
+                      ) +
+                      ') or\n';
+                  });
+                  expression = expression.slice(0, -4) + ') and\n';
+                }
+              }
+              break;
+            }
             case 'samplingDate': {
               if (
                 typeof criterion.value == 'object' &&

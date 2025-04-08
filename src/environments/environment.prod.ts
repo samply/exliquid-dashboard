@@ -14,15 +14,14 @@ export const environment = {
         'broker.ccp-it.dktk.dkfz.de',
         new URL('https://dashboard.exliquid.ccp-it.dktk.dkfz.de/backend'),
         [
-          'mannheim',
           'freiburg',
           'muenchen-tum',
           'frankfurt',
-          'berlin',
+          'berlin-test',
           'dresden',
           'mainz',
-          'muenchen-lmu',
           'essen',
+          'luebeck'
         ]
       ),
     ],
