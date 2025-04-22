@@ -72,17 +72,11 @@ export class CqlTranslatorService implements QueryTranslator {
       singletons = singletons.slice(0, -5);
     }
 
-    // if (singletons.includes("S.status = 'available'")) {
-    //   this.configuration.resultRequests[1].cql =
-    //     this.configuration.resultRequests[1].cql +
-    //     ' from [Specimen] S\n' +
-    //     " where (S.identifier.system contains 'http://dktk.dkfz.de/fhir/sid/exliquid-specimen'\n) and (S.status = 'available')"
-    // } else {
-    //   this.configuration.resultRequests[1].cql =
-    //     this.configuration.resultRequests[1].cql +
-    //     ' from [Specimen] S\n' +
-    //     " where (S.identifier.system contains 'http://dktk.dkfz.de/fhir/sid/exliquid-specimen')\n" 
-    // }
+    console.log(this.configuration.resultRequests)
+
+    if (singletons.includes("S.status = 'available'")) {
+      this.configuration.resultRequests[1].cql = "EXLIQUID_CQL_AVAILABLE_SPECIMEN "
+    } 
 
     console.log(
       cqlHeader +
