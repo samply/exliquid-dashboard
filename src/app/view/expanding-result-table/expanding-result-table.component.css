@@ -33,6 +33,7 @@
   
 
   .container {
+    margin-left: 10px;
     display: flex;
     flex-direction: column; /* Stack elements vertically */
     align-items: flex-start; /* Align items to the start horizontally */
