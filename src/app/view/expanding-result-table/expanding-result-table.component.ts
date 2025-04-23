@@ -368,7 +368,7 @@ export class ExpandingResultTableComponent extends ResultRendererComponent {
           element.site = 'München(LMU)';
           break;
         case 'muenchen-tum':
-          element.site = 'München(TUM)';
+          element.site = 'München (TUM)';
           break;
         case 'luebeck':
           element.site = 'UKSH (Lübeck)';

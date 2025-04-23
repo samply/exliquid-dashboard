@@ -72,21 +72,11 @@ export class CqlTranslatorService implements QueryTranslator {
       singletons = singletons.slice(0, -5);
     }
 
-    console.log(this.configuration.resultRequests)
-
     if (singletons.includes("S.status = 'available'")) {
       this.configuration.resultRequests[1].cql = "EXLIQUID_CQL_AVAILABLE_SPECIMEN "
-    } 
-
-    console.log(
-      cqlHeader +
-        this.getCodesystems() +
-        'context Patient\n' +
-        this.configuration.resultRequests
-          .map((request) => request.cql)
-          .join('') +
-        singletons
-    );
+    } else {
+      this.configuration.resultRequests[1].cql =  "EXLIQUID_CQL_SPECIMEN "
+    }
 
     return (
       cqlHeader +

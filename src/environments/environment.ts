@@ -11,7 +11,8 @@ export const environment = {
   lensConfig: new LensConfig(
     [
       new Beam('broker.ccp-it.dktk.dkfz.de', new URL('http://localhost:8080'), [
-        'patrick-skowronek-dev'
+          'muenchen-tum',
+          'luebeck'
       ]),
     ],
     [exliquid, exliquid2],
