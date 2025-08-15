@@ -1,51 +1,41 @@
-export interface diagnosisDetail {
+
+export type SampleType =
+  | 'plasma'
+  | 'pbmc'
+  | 'buffyCoat'
+  | 'blood_serum'
+  | 'whole_blood'
+  | 'derivative_other'
+  | 'tissue_other'
+  | 'liquid_other'
+  | 'blood_null'
+  | 'csf_liquor'
+  | 'unknown'
+  | string; // allow new types without strict typing
+
+export interface SampleCounts {
+  [sampleType: string]: number;
+}
+
+export interface DiagnosisDetail {
   diagnosis: string;
   patient: number;
   samples: number;
-  plasma: number;
-  pbmc: number;
-  other: number;
-  blood_serum: number;
-  whole_blood: number;
-  derivative_other: number;
-  buffyCoat: number;
-  blood_null: number;
-  tissue_other: number;
-  liquid_other: number;
+  sampleCounts: SampleCounts;
 }
 
-export interface report {
-  date: Date;
-  sitereports: siteReport[];
-}
-
-export interface siteReport {
+export interface SiteReport {
   site: string;
-  detail: Array<diagnosisDetail>;
+  detail: DiagnosisDetail[];
   diagnosis: number;
   patient: number;
   samples: number;
-  plasma: number;
-  pbmc: number;
-  buffyCoat: number;
-  other: number;
+  sampleCounts: SampleCounts;
 }
-
-export interface combinedSiteReport {
-  site: string;
-  detail: Array<diagnosisDetail>;
-  diagnosis: number;
-  patient: number;
-  samples: number;
+  // Define the aggregated result interface
+export interface AggregatedSampleCounts {
   plasma: number;
   pbmc: number;
   buffyCoat: number;
   other: number;
-  detailSecond: Array<diagnosisDetail>;
-  diagnosisSecond: number;
-  patientSecond: number;
-  samplesSecond: number;
-  plasmaSecond: number;
-  pbmcSecond: number;
-  buffyCoatSecond: number;
 }
