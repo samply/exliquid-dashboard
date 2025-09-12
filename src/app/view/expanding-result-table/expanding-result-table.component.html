@@ -1,30 +1,34 @@
 <p-messages [enableService]="true" [closable]="false"></p-messages>
+  <div class="flex align-items-left pt-4">
+  <h3>Query</h3>
+  <div class="flex align-items-center justify-content-between">
+    <div class="flex">
+      <div class="wide flex date">
+        <app-date-selector (toggleCompareData)="toggleCompareData($event)"></app-date-selector>
+      </div>
+      <div class="wide flex">
+        <p-checkbox [(ngModel)]="checkedAvailable" [binary]="true" inputId="binary"
+          label="Show available samples only" />
+      </div>
+      <div class="container">
+        <div class="top-element">
+          <p-button label="Run Query" styleClass="p-button-raised p-button-success" (onClick)="runButton()"></p-button>
+        </div>
+        <div class="wide-button">
+          Sites: {{this.siteCount}} / 8
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="exl-dashboard-datatable-wrapper flex align-items-center justify-content-center pt-4">
   <!-- scrollHeight: site-header (+ margin) + site-footer (+ margin) + table padding top -->
   <p-table [value]="reports" [scrollable]="true" scrollHeight="calc(100vh - 22.5rem)" rowExpandMode="singel"
     dataKey="site" rowGroupMode="subheader">
     <ng-template pTemplate="caption">
-      <div class="flex align-items-center justify-content-between">
-        <div class="flex">
+      <div class="left">
           <div class="mr-5 ml-2">
-            <app-diagnosis-filter (filterEvent)="addFilter($event)"></app-diagnosis-filter>
-          </div>
-          <div class="wide flex date">
-            <app-date-selector (toggleCompareData)="toggleCompareData($event)"></app-date-selector>
-          </div>
-          <div class="wide flex">
-            <p-checkbox [(ngModel)]="checkedAvailable" [binary]="true" inputId="binary"
-              label="Show available samples" />
-          </div>
-          <div class="container">
-            <div class="top-element">
-              <p-button label="Run Query" styleClass="p-button-raised p-button-success"
-                (onClick)="runButton()"></p-button>
-            </div>
-            <div class="wide-button">
-              Sites: {{this.siteCount}} / 8
-            </div>
-          </div>
+            <app-diagnosis-filter [disabled]="filter" (filterEvent)="addFilter($event)"></app-diagnosis-filter>
         </div>
       </div>
     </ng-template>

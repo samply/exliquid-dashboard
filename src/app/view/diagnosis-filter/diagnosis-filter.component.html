@@ -1,3 +1,3 @@
-<p-multiSelect [options]="diagnosis" (onChange)="changeFilter()" [(ngModel)]="selectedDiagnosis"
+<p-multiSelect [options]="diagnosis" [disabled]="disabled" (onChange)="changeFilter()" [(ngModel)]="selectedDiagnosis"
   defaultLabel="Filter Diagnosis" optionLabel="ICD-10_group" optionValue="code"
   selectedItemsLabel="{0} items selected"></p-multiSelect>

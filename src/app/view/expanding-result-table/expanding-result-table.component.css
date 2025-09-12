@@ -56,3 +56,14 @@
 .date {
   margin-right: 50px;
 }
+
+.top-container {
+  display: flex;                /* put children side by side */
+  justify-content: space-between; /* push them apart */
+  align-items: center;          /* optional: vertical alignment */
+  width: 100%; 
+}
+
+.box {
+  padding: 10px 20px;
+}

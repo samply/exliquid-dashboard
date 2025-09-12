@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ICD10 } from '../../model/icd10';
 
 @Component({
@@ -8,6 +8,9 @@ import { ICD10 } from '../../model/icd10';
 })
 export class DiagnosisFilterComponent {
   selectedDiagnosis: string[] = [];
+
+  @Input()
+  disabled = false;
 
   @Output()
   filterEvent: EventEmitter<string[]> = new EventEmitter();
