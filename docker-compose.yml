@@ -44,19 +44,21 @@ services:
       - "traefik.http.routers.lens.middlewares=traefik-forward-auth"
 
   spot:
-    # NOTE: This will be replaced by https://github.com/samply/spot soon.
-    image: docker.verbis.dkfz.de/ccp-private/central-spot
+    # Rust re-implementation of Spot, see https://github.com/samply/spot
+    image: samply/rustyspot:0.2.5
     environment:
+      BEAM_PROXY_URL: http://beam-proxy:8081
+      BEAM_APP_ID: focus.${LOCAL_BEAM_ID}.${BROKER_HOST}
       BEAM_SECRET: "${LOCAL_BEAM_SECRET}"
-      BEAM_URL: http://beam-proxy:8081
-      BEAM_PROXY_ID: ${LOCAL_BEAM_ID}
-      BEAM_BROKER_ID: ${BROKER_HOST}
-      BEAM_APP_ID: "focus"
+      PROJECT: exliquid
+      TARGET_APP: focus
+      ALLOWED_LANG: cql
+      # CORS is handled by traefik below (with credentials), so CORS_ORIGIN stays unset.
     depends_on:
       - "beam-proxy"
     labels:
       - "traefik.enable=true"
-      - "traefik.http.services.spot.loadbalancer.server.port=8080"
+      - "traefik.http.services.spot.loadbalancer.server.port=8055"
       - "traefik.http.middlewares.corsheaders.headers.accesscontrolallowmethods=GET,OPTIONS,POST"
       - "traefik.http.middlewares.corsheaders.headers.accesscontrolalloworiginlist=https://${GUI_HOST}"
       - "traefik.http.middlewares.corsheaders.headers.accesscontrolallowcredentials=true"

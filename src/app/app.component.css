@@ -1,66 +1,120 @@
-::ng-deep :root {
-  --color-gray: #3C3C3D;
-  --color-orange: #dc3545;
-  --color-blue: #007bff;
-  --color-site-background: #0036742b;
-}
-
-* {
-  font-family: -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji",Segoe UI Symbol;
-}
-
-::ng-deep body {
-  margin: 0;
-}
-
-/* Selects the app root */
 :host {
-  background: ghostwhite;
   display: grid;
-  /* Angulars Router Outlet is an anchor for inserting components. It will stay, even if component is inserted */
-  grid-template-rows: auto 0 1fr auto;
-  grid-gap: .3rem;
-  padding: 0.6rem;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
   height: 100vh;
+  background: var(--app-background);
 }
 
-.line {
-  padding: 0.6rem;
-  background: white;
-  border: 1px solid #dee2e6;
-  border-radius: 4px;
+.topbar {
   display: flex;
-  flex-flow: row;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--mat-sys-surface);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
 }
 
-.main {
+.brand {
   display: flex;
-  overflow: hidden;
-  gap: 0.6rem;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
 }
 
-.column {
-  overflow:auto; /* scrollable */
+.logo {
+  height: 40px;
+  width: auto;
 }
 
-.sidebar {
-  flex: 1 1 25%;
+.titles {
+  display: flex;
+  flex-direction: column;
+  padding-left: 1rem;
+  border-left: 1px solid var(--mat-sys-outline-variant);
+  min-width: 0;
 }
 
-.content {
-  flex: 1 1 75%
+h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--app-brand);
+  letter-spacing: 0.01em;
 }
 
-::ng-deep .line>p-image>span>img {
-  max-height: 100px;
-  min-height: 40px;
+main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem;
+  box-sizing: border-box;
 }
 
-.ccp-header {
-  color: #00489c;
-  font-weight: 200;
-  font-size: 1.9rem;
-  font-family: 'Open Sans', sans-serif;
+main > * {
+  flex: 1;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.8rem;
+  color: var(--mat-sys-on-surface-variant);
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+
+footer nav {
+  display: flex;
+  gap: 1.5rem;
+}
+
+footer a {
+  color: inherit;
+}
+
+footer a:hover {
+  color: var(--app-brand);
+}
+
+@media (max-width: 900px) {
+  /* Let the page scroll instead of squeezing the table. */
+  :host {
+    height: auto;
+    min-height: 100vh;
+  }
+}
+
+@media (max-width: 600px) {
+  .topbar > .logo {
+    display: none;
+  }
+  .logo {
+    height: 28px;
+  }
+  /* The DKTK logo is wide, so put the title below it. */
+  .brand {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+  .titles {
+    padding-left: 0;
+    border-left: none;
+  }
+  h1 {
+    font-size: 1rem;
+  }
+  .topbar,
+  main,
+  footer {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
 }

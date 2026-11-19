@@ -1,0 +1,67 @@
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      // Loaded from Google Fonts in index.html.
+      typography:
+        (
+          plain-family: 'Inter, system-ui, sans-serif',
+          brand-family: 'Inter, system-ui, sans-serif',
+        ),
+      density: 0,
+    )
+  );
+
+  --app-brand: #00489c;
+  --app-background: #f4f6f9;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font: var(--mat-sys-body-medium);
+  background: var(--app-background);
+  color: var(--mat-sys-on-surface);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Popup for the "Other" sample types (rendered in an overlay, outside the table). */
+.other-menu.mat-mdc-menu-panel {
+  min-width: 18rem;
+  max-width: 24rem;
+}
+
+.other-list {
+  padding: 0.25rem 1rem 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.other-list-title {
+  padding: 0.25rem 0 0.5rem;
+  font: var(--mat-sys-label-medium);
+  color: var(--mat-sys-on-surface-variant);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.other-list-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+
+.other-list-row span:last-child {
+  font-weight: 600;
+}

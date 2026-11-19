@@ -1,22 +1,29 @@
-<header class="row line">
-  <p-image [src]="'assets/dktk.svg'" alt="DKTK"></p-image>
-  <div>
-    <span class="ccp-header">EXLIQUID Dashboard</span>
+<header class="topbar">
+  <div class="brand">
+    <img src="assets/dktk.svg" alt="DKTK" class="logo" />
+    <div class="titles">
+      <h1>EXLIQUID Dashboard</h1>
+    </div>
   </div>
-  <p-image [src]="'assets/logo-dkfz.svg'" alt="DKFZ"></p-image>
+  <img src="assets/logo-dkfz.svg" alt="DKFZ" class="logo" />
 </header>
-<router-outlet></router-outlet>
-<footer class="row line">
-    <span>
-      <a href="https://wiki.verbis.dkfz.de/pages/viewpage.action?pageId=259949378">EXLIQUID Site Status</a>
-    </span>
-    <span>
-      <a href="mailto:exliquid-support-bounces@dkfz-heidelberg.de">EXLIQUID Support E-Mail</a>
-    </span>
-    <span>
-      © 2025&nbsp;
-      <a href="https://dktk.dkfz.de/klinische-plattformen/ueber-die-ccp/about-ccp">
-        Clinical Communication Platform (CCP)
-      </a>
-    </span>
+
+<main>
+  <app-expanding-result-table />
+</main>
+
+<footer>
+  <nav>
+    <a href="https://wiki.verbis.dkfz.de/pages/viewpage.action?pageId=259949378"
+      >Site status</a
+    >
+    <a href="mailto:exliquid-support-bounces@dkfz-heidelberg.de">Support</a>
+  </nav>
+  <span>
+    © 2026
+    <a
+      href="https://dktk.dkfz.de/forschung/Plattformen-und-Technologie-Netzwerke/dktk-biodatahub"
+      >BioDataHub</a
+    >
+  </span>
 </footer>
