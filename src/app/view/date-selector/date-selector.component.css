@@ -1,7 +1,0 @@
-::ng-deep .toggleButtonChecked {
-    background-color: var(--primary-color) !important;
-  }
-  ::ng-deep .toggleButtonUnchecked {
-    background-color: var(--gray-600) !important;
-  }
-  

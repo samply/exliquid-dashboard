@@ -1,239 +1,255 @@
-<p-messages [enableService]="true" [closable]="false"></p-messages>
-<div class="exl-dashboard-datatable-wrapper flex align-items-center justify-content-center pt-4">
-  <!-- scrollHeight: site-header (+ margin) + site-footer (+ margin) + table padding top -->
-  <p-table [value]="reports" [scrollable]="true" scrollHeight="calc(100vh - 22.5rem)" rowExpandMode="singel"
-    dataKey="site" rowGroupMode="subheader">
-    <ng-template pTemplate="caption">
-      <div class="flex align-items-center justify-content-between">
-        <div class="flex">
-          <div class="mr-5 ml-2">
-            <app-diagnosis-filter (filterEvent)="addFilter($event)"></app-diagnosis-filter>
-          </div>
-          <app-date-selector (toggleCompareData)="toggleCompareData($event)"></app-date-selector>
-          <div>
-            <!-- <p-button label="Run Query" styleClass="p-button-raised p-button-secondary" (onClick)="runButton()"></p-button> -->
-            <p-button label="Run Query" styleClass="p-button-raised p-button-success" (onClick)="runButton()"></p-button>
-            <p-progressBar [value]="this.siteCount"></p-progressBar>
-          </div>
-        </div>
-      </div>
-    </ng-template>
-    <ng-template pTemplate="header">
-      <tr>
-        <th style="width: 1rem"></th>
-        <th pSortableColumn="site">Site <p-sortIcon field="site"></p-sortIcon></th>
-        <th pSortableColumn="diagnosis" class="text-center">Diagnosis <p-badge
-            [value]="diagnosis.toString()"></p-badge><p-sortIcon field="diagnosis"></p-sortIcon></th>
-        <th pSortableColumn="patient" class="text-center">Patient <p-badge
-            [value]="patients.toString()"></p-badge><p-sortIcon field="patient"></p-sortIcon></th>
-        <th pSortableColumn="samples" class="text-center">Samples <p-badge
-            [value]="samples.toString()"></p-badge><p-sortIcon field="samples"></p-sortIcon></th>
-        <th pSortableColumn="plasma" class="text-center">Plasma <p-badge
-            [value]="plasma.toString()"></p-badge><p-sortIcon field="plasma"></p-sortIcon></th>
-        <th pSortableColumn="pbmc" class="text-center">PBMC <p-badge [value]="pbmc.toString()"></p-badge><p-sortIcon
-            field="pbmc"></p-sortIcon></th>
-        <th pSortableColumn="other" class="text-center">Other Samples <p-badge
-            [value]="other.toString()"></p-badge><p-sortIcon field="other"></p-sortIcon></th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-report let-expanded="expanded">
-      <tr pRowGroupHeader>
-        <td>
-          <div *ngIf="report.detail.length > 0"> <button type="button" pButton [pRowToggler]="report" pRipple
-              class="p-button-text p-button-rounded p-button-plain"
-              [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"></button>
-          </div>
-        </td>
-        <td><span>{{report.site}}</span></td>
-        <td>
-          <div class="flex gap-3 justify-content-center">
-            <span>{{report.diagnosis}}</span>
-            <span *ngIf="compareDates" class="difference"
-              [classList]="report.diagnosisSecond - report.diagnosis <= 0 ? 'green' : 'red'">
-              <span *ngIf="report.diagnosisSecond - report.diagnosis < 0">
-                +{{report.diagnosis - report.diagnosisSecond}}
-              </span>
-              <span *ngIf="report.diagnosisSecond - report.diagnosis > 0">
-                {{report.diagnosis - report.diagnosisSecond}}
-              </span>
-            </span>
-          </div>
-        </td>
-        <td>
-          <div class="flex gap-3 justify-content-center">
-            <span>{{report.patient}}</span>
-            <span *ngIf="compareDates" class="difference"
-              [classList]="report.patientSecond - report.patient <= 0 ? 'green' : 'red'">
-              <span *ngIf="report.patientSecond - report.patient < 0">
-                +{{report.patient - report.patientSecond}}
-              </span>
-              <span *ngIf="report.patientSecond - report.patient > 0">
-                {{report.patient - report.patientSecond}}
-              </span>
-            </span>
-          </div>
-        </td>
-        <td>
-          <div class="flex gap-3 justify-content-center">
-            <span>{{report.samples}}</span>
-            <span *ngIf="compareDates" class="difference"
-              [classList]="report.samplesSecond - report.samples <= 0 ? 'green' : 'red'">
-              <span *ngIf="report.samplesSecond - report.samples < 0">
-                +{{report.samples - report.samplesSecond}}
-              </span>
-              <span *ngIf="report.samplesSecond - report.samples > 0">
-                {{report.samples - report.samplesSecond}}
-              </span>
-            </span>
-          </div>
-        </td>
-        <td>
-          <div class="flex gap-3 justify-content-center">
-            <span>{{report.plasma}}</span>
-            <span *ngIf="compareDates" class="difference"
-              [classList]="report.plasmaSecond - report.plasma <= 0 ? 'green' : 'red'">
-              <span *ngIf="report.plasmaSecond - report.plasma < 0">
-                +{{report.plasma - report.plasmaSecond}}
-              </span>
-              <span *ngIf="report.plasmaSecond - report.plasma > 0">
-                {{report.plasma - report.plasmaSecond}}
-              </span>
-            </span>
-          </div>
-        </td>
-        <td>
-          <div class="flex gap-3 justify-content-center">
-            <span>{{report.pbmc}}</span>
-            <span *ngIf="compareDates" class="difference"
-              [classList]="report.pbmcSecond - report.pbmc <= 0 ? 'green' : 'red'">
-              <span *ngIf="report.pbmcSecond - report.pbmc < 0">
-                +{{report.pbmc - report.pbmcSecond}}
-              </span>
-              <span *ngIf="report.pbmcSecond - report.pbmc > 0">
-                {{report.pbmc - report.pbmcSecond}}
-              </span>
-            </span>
-          </div>
-        </td>
-        <td>
-          <div class="flex gap-3 justify-content-center">
-            <span>{{report.other}}</span>
-            <span *ngIf="compareDates" class="difference"
-              [classList]="report.pbmcSecond - report.other <= 0 ? 'green' : 'red'">
-              <span *ngIf="report.pbmcSecond - report.other < 0">
-                +{{report.other - report.pbmcSecond}}
-              </span>
-              <span *ngIf="report.pbmcSecond - report.other > 0">
-                {{report.other - report.pbmcSecond}}
-              </span>
-            </span>
-          </div>
-        </td>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="rowexpansion" let-report>
-      <ng-template ngFor let-detail [ngForOf]="report.detail" let-i="index">
-        <tr>
-          <td style="width: 1rem"></td>
-          <td></td>
-          <td>
-            <div class="flex gap-3 justify-content-center">
-              <span>{{detail.diagnosis}}</span>
-            </div>
-          </td>
-          <td>
-            <div class="flex gap-3 justify-content-center">
-              <span>{{detail.patient}}</span>
-              <span *ngIf="compareDates" class="difference"
-                [class.green]="report.detailSecond[i].patient - detail.patient < 0"
-                [class.red]="report.detailSecond[i].patient - detail.patient > 0">
-                <span *ngIf="report.detailSecond[i].patient - detail.patient > 0">
-                  {{detail.patient - report.detailSecond[i].patient}}
-                </span>
-                <span *ngIf="report.detailSecond[i].patient - detail.patient < 0">
-                  +{{detail.patient - report.detailSecond[i].patient}}
-                </span>
-              </span>
-            </div>
-          </td>
-          <td>
-            <div class="flex gap-3 justify-content-center">
-              <span>{{detail.samples}}</span>
-              <span *ngIf="compareDates" class="difference"
-                [classList]="report.detailSecond[i].samples - detail.samples <= 0 ? 'green' : 'red'">
-                <span *ngIf="report.detailSecond[i].samples - detail.samples > 0">
-                  {{detail.samples - report.detailSecond[i].samples}}
-                </span>
-                <span *ngIf="report.detailSecond[i].samples - detail.samples < 0">
-                  +{{detail.samples - report.detailSecond[i].samples}}
-                </span>
-              </span>
-            </div>
-          </td>
-          <td>
-            <div class="flex gap-3 justify-content-center">
-              <span>{{detail.plasma}}</span>
-              <span *ngIf="compareDates" class="difference"
-                [classList]="report.detailSecond[i].plasma - detail.plasma <= 0 ? 'green' : 'red'">
-                <span *ngIf="report.detailSecond[i].plasma - detail.plasma > 0">
-                  {{detail.plasma - report.detailSecond[i].plasma}}
-                </span>
-                <span *ngIf="report.detailSecond[i].plasma - detail.plasma < 0">
-                  +{{detail.plasma - report.detailSecond[i].plasma}}
-                </span>
-              </span>
-            </div>
-          </td>
-          <td>
-            <div class="flex gap-3 justify-content-center">
-              <span>{{detail.pbmc}}</span>
-              <span *ngIf="compareDates" class="difference"
-                [classList]="report.detailSecond[i].pbmc - detail.pbmc <= 0 ? 'green' : 'red'">
-                <span *ngIf="report.detailSecond[i].pbmc - detail.pbmc > 0">
-                  {{detail.pbmc - report.detailSecond[i].pbmc}}
-                </span>
-                <span *ngIf="report.detailSecond[i].pbmc - detail.pbmc < 0">
-                  +{{detail.pbmc - report.detailSecond[i].pbmc}}
-                </span>
-              </span>
-            </div>
-          </td>
-          <td>
-            <div class="flex gap-3 justify-content-center">
-              <div>
-                <div *ngIf="detail.other > 0">
-                  <p-panel header="Other Samples {{detail.other}}" [toggleable]="true" [collapsed]="true"
-                    [expandIcon]="'pi pi-chevron-left'" [collapseIcon]="'pi pi-chevron-down'">
-                    <div>
-                      <p *ngIf="detail.whole_blood > 0">Whoole Blood: {{detail.whole_blood}}</p>
-                      <p *ngIf="detail.blood_serum > 0">Blood Serum: {{detail.blood_serum}}</p>
-                      <p *ngIf="detail.derivative_other > 0">Derivative Other: {{detail.derivative_other}}</p>
-                      <p *ngIf="detail.buffy_coat > 0">Buffy Coat: {{detail.buffy_coat}}</p>
-                      <p *ngIf="detail.blood_null > 0">Unknown: {{detail.blood_null}}</p>
-                      <p *ngIf="detail.tissue_other > 0">Tissue Other: {{detail.tissue_other}}</p>
-                      <p *ngIf="detail.liquid_other > 0">Liquide Other: {{detail.liquid_other}}</p>
+<section class="card toolbar" aria-label="Query">
+  <app-date-selector [value]="until()" (valueChange)="onDateChange($event)" />
+  <mat-checkbox
+    [checked]="availableOnly()"
+    (change)="availableOnly.set($event.checked)"
+    >Available samples only</mat-checkbox
+  >
+  <span class="spacer"></span>
+  <span
+    class="status"
+    [class.running]="running()"
+    [class.done]="hasQueried() && !running()"
+  >
+    <span class="dot"></span>
+    @if (!hasQueried()) {
+    {{ totalSites }} sites } @else if (running()) { Waiting for sites ·
+    {{ siteCount() }}/{{ totalSites }}
+    } @else {
+    {{ siteCount() }} of {{ totalSites }} sites answered }
+  </span>
+  <button mat-flat-button (click)="runQuery()" [disabled]="running()">
+    {{ hasQueried() ? 'Run again' : 'Run query' }}
+  </button>
+</section>
 
-                    </div>
-                  </p-panel>
-                </div>
-                <div *ngIf="detail.other === 0">
-                  <p>0</p>
-                </div>
-              </div>
-              <span *ngIf="compareDates" class="difference"
-                [classList]="report.detailSecond[i].other - detail.other <= 0 ? 'green' : 'red'">
-                <span *ngIf="report.detailSecond[i].other - detail.other > 0">
-                  {{detail.other - report.detailSecond[i].other}}
-                </span>
-                <span *ngIf="report.detailSecond[i].other - detail.other < 0">
-                  +{{detail.other - report.detailSecond[i].other}}
-                </span>
-              </span>
-            </div>
-          </td>
-        </tr>
-      </ng-template>
-    </ng-template>
-  </p-table>
-</div>
-<p-toast></p-toast>
+@if (error(); as message) {
+<p class="card error" role="alert">{{ message }}</p>
+}
+
+<section class="stats" aria-label="Totals">
+  @for (stat of stats(); track stat.label) {
+  <div class="card stat" [class.primary]="$first">
+    <span class="label">{{ stat.label }}</span>
+    <span class="value">{{ hasQueried() ? (stat.value | number) : '–' }}</span>
+  </div>
+  }
+</section>
+
+<section class="card results" aria-labelledby="results-title">
+  <header class="results-header">
+    <div class="results-title">
+      <h2 id="results-title">Samples per site</h2>
+      <p>
+        @if (diagnosisFilter().length === 0) { Counting all diagnoses } @else {
+        Counting only {{ diagnosisFilter().length }} selected
+        {{ diagnosisFilter().length === 1 ? 'diagnosis' : 'diagnoses' }}
+        (also in the totals above) }
+      </p>
+    </div>
+    <div class="filter">
+      <app-diagnosis-filter
+        [value]="diagnosisFilter()"
+        [disabled]="!hasQueried()"
+        (valueChange)="diagnosisFilter.set($event)"
+      />
+      @if (diagnosisFilter().length > 0) {
+      <button mat-button (click)="diagnosisFilter.set([])">Clear</button>
+      }
+    </div>
+  </header>
+  <div class="progress">
+    @if (running()) {
+    <mat-progress-bar mode="indeterminate" />
+    }
+  </div>
+  <div class="table-wrapper">
+    <table
+      mat-table
+      [dataSource]="rows()"
+      matSort
+      (matSortChange)="sort.set($event)"
+    >
+      <ng-container matColumnDef="expand">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let row">
+          @if (row.kind === 'site' && row.site.detail.length > 0) {
+          <button
+            mat-icon-button
+            (click)="toggle(row.site)"
+            [attr.aria-expanded]="expanded().has(row.site.site)"
+            [attr.aria-label]="'Show diagnoses for ' + row.site.site"
+          >
+            <svg
+              class="chevron"
+              [class.open]="expanded().has(row.site.site)"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+          </button>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="site">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Site</th>
+        <td mat-cell *matCellDef="let row">
+          @if (row.kind === 'site') {
+          <span class="site-name">{{ row.site.site }}</span>
+          } @else {
+          <span class="dx-code">{{ row.detail.diagnosis }}</span>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="diagnosis">
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          mat-sort-header
+          arrowPosition="before"
+        >
+          Diagnoses
+        </th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.kind === 'site' ? row.site.diagnosis : '' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="patient">
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          mat-sort-header
+          arrowPosition="before"
+        >
+          Patients
+        </th>
+        <td mat-cell *matCellDef="let row">
+          {{ counts(row).patient | number }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="samples">
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          mat-sort-header
+          arrowPosition="before"
+        >
+          Samples
+        </th>
+        <td mat-cell *matCellDef="let row" class="strong">
+          {{ counts(row).samples | number }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="plasma">
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          mat-sort-header
+          arrowPosition="before"
+        >
+          Plasma
+        </th>
+        <td mat-cell *matCellDef="let row">
+          {{ plasma(counts(row)) | number }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="pbmc">
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          mat-sort-header
+          arrowPosition="before"
+        >
+          PBMC
+        </th>
+        <td mat-cell *matCellDef="let row">{{ pbmc(counts(row)) | number }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="buffyCoat">
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          mat-sort-header
+          arrowPosition="before"
+        >
+          Buffy coat
+        </th>
+        <td mat-cell *matCellDef="let row">
+          {{ buffyCoat(counts(row)) | number }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="other">
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          mat-sort-header
+          arrowPosition="before"
+        >
+          Other
+        </th>
+        <td mat-cell *matCellDef="let row">
+          @if (other(counts(row)) > 0) {
+          <button
+            class="other-trigger"
+            [matMenuTriggerFor]="otherMenu"
+            [matMenuTriggerData]="{ types: otherTypes(counts(row)) }"
+            [attr.aria-label]="
+              'Show other sample types (' + other(counts(row)) + ')'
+            "
+          >
+            {{ other(counts(row)) | number }}
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 10l5 5 5-5" />
+            </svg>
+          </button>
+          } @else { 0 }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns; sticky: true"></tr>
+      <tr
+        mat-row
+        *matRowDef="let row; columns: columns"
+        [class.detail-row]="row.kind === 'diagnosis'"
+        [class.expanded]="row.kind === 'site' && expanded().has(row.site.site)"
+      ></tr>
+      <tr class="mat-mdc-row" *matNoDataRow>
+        <td class="mat-mdc-cell empty" [attr.colspan]="columns.length">
+          @if (hasQueried()) { Waiting for the first site to answer… } @else {
+          <strong>No data yet</strong>
+          <span
+            >Pick a report date and press “Run query” to load the sample
+            overview.</span
+          >
+          }
+        </td>
+      </tr>
+    </table>
+  </div>
+</section>
+
+<mat-menu #otherMenu="matMenu" xPosition="before" class="other-menu">
+  <ng-template matMenuContent let-types="types">
+    <div
+      class="other-list"
+      (click)="$event.stopPropagation()"
+      role="presentation"
+    >
+      <div class="other-list-title">Other sample types</div>
+      @for (type of types; track type.key) {
+      <div class="other-list-row">
+        <span>{{ sampleTypeLabel(type.key) }}</span>
+        <span>{{ type.value | number }}</span>
+      </div>
+      }
+    </div>
+  </ng-template>
+</mat-menu>
