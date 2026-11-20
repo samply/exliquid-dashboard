@@ -10,7 +10,7 @@ export interface SpotConfig {
   sites: string[];
 }
 
-type BeamStatus = 'claimed' | 'succeeded' | 'tempfailed' | 'permafailed';
+type BeamStatus = 'claimed' | 'succeeded' | 'tempfailed' | 'permfailed';
 
 interface BeamResult {
   from: string;
@@ -82,8 +82,7 @@ export class SpotService {
 
     await new Promise<void>((resolve) => {
       const events = new EventSource(
-        `${this.baseUrl}/beam/${id}?wait_count=${this.config.sites.length}`,
-        { withCredentials: true }
+        `${this.baseUrl}/beam/${id}?wait_count=${this.config.sites.length}`
       );
       const finish = () => {
         events.close();
@@ -100,11 +99,7 @@ export class SpotService {
   }
 
   private async fetch(url: string, init: RequestInit): Promise<Response> {
-    const response = await fetch(url, {
-      ...init,
-      credentials: 'include',
-      redirect: 'manual',
-    });
+    const response = await fetch(url, { ...init, redirect: 'manual' });
     if (response.type === 'opaqueredirect') throw new SessionExpired();
     if (!response.ok) {
       throw new Error(
@@ -140,7 +135,10 @@ class ResultCollector {
 
     if (result.status !== 'succeeded') {
       if (result.status !== 'claimed') {
-        console.warn(`Site ${site} answered with status ${result.status}`);
+        console.warn(
+          `Site ${site} answered with status ${result.status}:`,
+          decodeBody(result.body)
+        );
       }
       return;
     }
@@ -160,5 +158,14 @@ function parseReport(body: string): MeasureReport | undefined {
   } catch {
     console.warn('Could not parse site result', body);
     return undefined;
+  }
+}
+
+/** Error bodies are sometimes base64, sometimes plain text. */
+function decodeBody(body: string): string {
+  try {
+    return fromBase64(body);
+  } catch {
+    return body;
   }
 }

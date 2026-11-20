@@ -44,16 +44,19 @@ services:
       - "traefik.http.routers.lens.middlewares=traefik-forward-auth"
 
   spot:
-    # Rust re-implementation of Spot, see https://github.com/samply/spot
     image: samply/rustyspot:0.2.5
     environment:
       BEAM_PROXY_URL: http://beam-proxy:8081
       BEAM_APP_ID: focus.${LOCAL_BEAM_ID}.${BROKER_HOST}
       BEAM_SECRET: "${LOCAL_BEAM_SECRET}"
+      # Focus only allows CQL and skips obfuscation for the project "exliquid".
       PROJECT: exliquid
+      # Must be uppercase. Without it Spot sends "none", Focus cannot parse the
+      # task metadata and falls back to an obfuscated project without CQL.
+      TRANSFORM: NONE
       TARGET_APP: focus
       ALLOWED_LANG: cql
-      # CORS is handled by traefik below (with credentials), so CORS_ORIGIN stays unset.
+      # CORS is handled by traefik below, so CORS_ORIGIN stays unset.
     depends_on:
       - "beam-proxy"
     labels:
