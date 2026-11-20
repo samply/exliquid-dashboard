@@ -50,7 +50,6 @@ export const exliquid = {
       },
     ],
   },
-  cql: `EXLIQUID_CQL_DIAGNOSIS `,
 };
 
 export const exliquid2 = {
@@ -124,5 +123,4 @@ export const exliquid2 = {
       },
     ],
   },
-  cql: 'EXLIQUID_CQL_SPECIMEN ',
 };

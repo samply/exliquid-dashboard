@@ -1,20 +1,26 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 
 @Component({
   selector: 'app-date-selector',
-  templateUrl: './date-selector.component.html',
-  styleUrls: ['./date-selector.component.css'],
+  imports: [MatDatepickerModule, MatFormFieldModule, MatInputModule],
+  template: `
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Report date</mat-label>
+      <input
+        matInput
+        [matDatepicker]="picker"
+        [value]="value()"
+        (dateChange)="$event.value && valueChange.emit($event.value)"
+      />
+      <mat-datepicker-toggle matIconSuffix [for]="picker" />
+      <mat-datepicker #picker />
+    </mat-form-field>
+  `,
 })
 export class DateSelectorComponent {
-  compareDate = false;
-  firstDate: Date = new Date('2022-01-01');
-  secondDate: Date = new Date();
-  outdate: Date = new Date();
-
-  @Output()
-  toggleCompareData: EventEmitter<Date> = new EventEmitter();
-
-  toggleCompare(): void {
-    this.toggleCompareData.emit(this.secondDate);
-  }
+  readonly value = input.required<Date>();
+  readonly valueChange = output<Date>();
 }

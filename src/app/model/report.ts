@@ -1,4 +1,3 @@
-
 export type SampleType =
   | 'plasma'
   | 'pbmc'
@@ -32,7 +31,7 @@ export interface SiteReport {
   samples: number;
   sampleCounts: SampleCounts;
 }
-  // Define the aggregated result interface
+// Define the aggregated result interface
 export interface AggregatedSampleCounts {
   plasma: number;
   pbmc: number;

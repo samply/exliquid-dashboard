@@ -1,350 +1,221 @@
-import { Component } from '@angular/core';
-import {
-  Condition,
-  Operation,
-  ResultRendererComponent,
-} from '@samply/lens-core';
-import { UnrestrictedMeasure } from '@samply/lens-core';
+import { DecimalPipe } from '@angular/common';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSortModule, Sort } from '@angular/material/sort';
+import { MatTableModule } from '@angular/material/table';
+import { Subscription } from 'rxjs';
 
 import {
-  SiteReport,
-  DiagnosisDetail,
-  SampleCounts,
-  AggregatedSampleCounts,
-} from './../../model/report';
+  SAMPLE_TYPE_COLUMNS,
+  aggregateSiteReports,
+  otherCount,
+  otherSampleTypes,
+  totalSampleCounts,
+} from '../../model/aggregate';
+import { DiagnosisDetail, SiteReport } from '../../model/report';
+import { sampleTypeLabel } from '../../model/sample-types';
+import { SITES } from '../../model/sites';
+import { buildCql, buildFocusQuery } from '../../service/exliquid-query';
+import { SiteReports, SpotService } from '../../service/spot.service';
+import { DateSelectorComponent } from '../date-selector/date-selector.component';
+import { DiagnosisFilterComponent } from '../diagnosis-filter/diagnosis-filter.component';
+
+/** One table line: either a site or one of its diagnoses (when expanded). */
+type Row =
+  | { kind: 'site'; site: SiteReport }
+  | { kind: 'diagnosis'; site: SiteReport; detail: DiagnosisDetail };
+
+type Counts = Pick<DiagnosisDetail, 'patient' | 'samples' | 'sampleCounts'>;
 
 @Component({
   selector: 'app-expanding-result-table',
+  imports: [
+    DecimalPipe,
+    MatButtonModule,
+    MatCheckboxModule,
+    MatMenuModule,
+    MatProgressBarModule,
+    MatSortModule,
+    MatTableModule,
+    DateSelectorComponent,
+    DiagnosisFilterComponent,
+  ],
   templateUrl: './expanding-result-table.component.html',
-  styleUrls: ['./expanding-result-table.component.css'],
+  styleUrl: './expanding-result-table.component.css',
 })
-export class ExpandingResultTableComponent extends ResultRendererComponent {
-  sitesNames = new Map<string, string>([
-    ['frankfurt', 'Frankfurt'],
-    ['muenchen-tum', 'München TUM'],
-    ['freiburg', 'Freiburg'],
-    ['berlin-test', 'Berlin'],
-    ['dresden', 'Dresden'],
-    ['mainz', 'Mainz'],
-    ['essen', 'Essen'],
-    ['luebeck', 'UKSH(Lübeck)'],
-  ]);
+export class ExpandingResultTableComponent {
+  private readonly spot = inject(SpotService);
+  private readonly siteNames = new Map(SITES.map((s) => [s.id, s.name]));
 
-  private whitelistDiagnosis: string[] = [];
-  public siteCount = 0;
-  public filter = true;
+  readonly columns = [
+    'expand',
+    'site',
+    'diagnosis',
+    'patient',
+    'samples',
+    'plasma',
+    'pbmc',
+    'buffyCoat',
+    'other',
+  ];
+  readonly totalSites = this.spot.sites.length;
 
-  public checkedAvailable = false;
+  // Query inputs
+  readonly until = signal(new Date());
+  readonly availableOnly = signal(false);
 
-  private measures: UnrestrictedMeasure[] | undefined;
+  // Query state
+  private readonly siteReports = signal<SiteReports>(new Map());
+  readonly running = signal(false);
+  readonly error = signal<string | null>(null);
+  readonly hasQueried = signal(false);
+  private subscription?: Subscription;
 
-  protected override handleUpdatedData(measures: UnrestrictedMeasure[]) {
-    this.measures = measures;
-    this.calcUpdate();
+  // View state
+  readonly diagnosisFilter = signal<string[]>([]);
+  readonly expanded = signal(new Set<string>());
+  readonly sort = signal<Sort>({ active: '', direction: '' });
+
+  readonly reports = computed(() =>
+    aggregateSiteReports(
+      this.siteReports(),
+      this.siteNames,
+      this.diagnosisFilter()
+    )
+  );
+  readonly siteCount = computed(() => this.siteReports().size);
+
+  readonly totals = computed(() => {
+    const reports = this.reports();
+    const diagnoses = new Set(
+      reports.flatMap((r) => r.detail.map((d) => d.diagnosis))
+    );
+    return {
+      diagnosis: diagnoses.size,
+      patient: reports.reduce((sum, r) => sum + r.patient, 0),
+      samples: reports.reduce((sum, r) => sum + r.samples, 0),
+      ...totalSampleCounts(reports),
+    };
+  });
+
+  readonly stats = computed(() => {
+    const t = this.totals();
+    return [
+      { label: 'Patients', value: t.patient },
+      { label: 'Samples', value: t.samples },
+      { label: 'Plasma', value: t.plasma },
+      { label: 'PBMC', value: t.pbmc },
+      { label: 'Buffy coat', value: t.buffyCoat },
+      { label: 'Diagnoses', value: t.diagnosis },
+    ];
+  });
+
+  readonly rows = computed<Row[]>(() => {
+    const expanded = this.expanded();
+    return this.sorted(this.reports()).flatMap((site): Row[] => [
+      { kind: 'site', site },
+      ...(expanded.has(site.site)
+        ? site.detail.map(
+            (detail): Row => ({ kind: 'diagnosis', site, detail })
+          )
+        : []),
+    ]);
+  });
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.subscription?.unsubscribe());
   }
 
-  calcUpdate() {
-    const measures = JSON.parse(JSON.stringify(this.measures));
-    const sitereports: SiteReport[] = [];
-    this.reports = [];
-    this.siteCount = 0;
+  runQuery(): void {
+    this.subscription?.unsubscribe();
+    this.siteReports.set(new Map());
+    this.error.set(null);
+    this.running.set(true);
+    this.hasQueried.set(true);
 
-    measures.forEach((siteEntry: { stratifier: any; key: string }) => {
-      const measureReports = siteEntry.stratifier;
-
-      const diagnosisMap = new Map<string, DiagnosisDetail>();
-      const siteSampleCounts: SampleCounts = {};
-      let diagnosisCount = 0;
-      let patientCount = 0;
-      let sampleCount = 0;
-
-      measureReports.forEach((report: any) => {
-        report.group.forEach((group: any) => {
-          const groupCode = group.code?.coding?.[0]?.code;
-
-          if (groupCode === 'patient') {
-            const stratifier = group.stratifier?.[0];
-            stratifier?.stratum?.forEach((stratum: any) => {
-              const diagnosis =
-                stratum.value?.text?.match(/^[A-Z]\d{1,2}/)?.[0] || 'unknown';
-
-              // Allow 'unknown' or whitelisted diagnoses
-              if (this.whitelistDiagnosis.length !== 0) {
-                if (
-                  diagnosis === 'unknown' ||
-                  !this.whitelistDiagnosis.includes(diagnosis)
-                ) {
-                  console.log('Match');
-                  return; // Skip this iteration
-                }
-              }
-
-              const count = stratum.population?.[0]?.count ?? 0;
-
-              let detail = diagnosisMap.get(diagnosis);
-              if (!detail) {
-                detail = {
-                  diagnosis,
-                  patient: 0,
-                  samples: 0,
-                  sampleCounts: {},
-                };
-                diagnosisMap.set(diagnosis, detail);
-                diagnosisCount++;
-              }
-
-              detail.patient += count;
-              patientCount += count;
-            });
-          }
-
-          if (groupCode === 'specimen') {
-            const stratifier = group.stratifier?.[0];
-            stratifier?.stratum?.forEach((stratum: any) => {
-              const components = stratum.component || [];
-              const diagnosis =
-                components
-                  .find(
-                    (c: any) => c.code?.coding?.[0]?.code === 'sample-diagnosis'
-                  )
-                  ?.value?.text.match(/^[A-Z]\d{1,2}/)?.[0] || 'unknown';
-
-              // Allow 'unknown' or whitelisted diagnoses
-              if (this.whitelistDiagnosis.length !== 0) {
-                if (
-                  diagnosis === 'unknown' ||
-                  !this.whitelistDiagnosis.includes(diagnosis)
-                ) {
-                  console.log('Match');
-                  return; // Skip this iteration
-                }
-              }
-              const sampleType =
-                components.find(
-                  (c: any) => c.code?.coding?.[0]?.code === 'sample-type'
-                )?.value?.text || 'unknown';
-              const count = stratum.population?.[0]?.count ?? 0;
-
-              let detail = diagnosisMap.get(diagnosis);
-              if (!detail) {
-                detail = {
-                  diagnosis,
-                  patient: 0,
-                  samples: 0,
-                  sampleCounts: {},
-                };
-                diagnosisMap.set(diagnosis, detail);
-                diagnosisCount++;
-              }
-
-              // Update diagnosis-level
-              detail.samples += count;
-              detail.sampleCounts[sampleType] =
-                (detail.sampleCounts[sampleType] || 0) + count;
-
-              // Update site-level
-              sampleCount += count;
-              siteSampleCounts[sampleType] =
-                (siteSampleCounts[sampleType] || 0) + count;
-            });
-          }
-        });
-      });
-
-      sitereports.push({
-        site: this.sitesNames.get(siteEntry.key) || 'Unknown',
-        detail: Array.from(diagnosisMap.values()),
-        diagnosis: diagnosisCount,
-        patient: patientCount,
-        samples: sampleCount,
-        sampleCounts: siteSampleCounts,
-      });
-      this.siteCount++;
+    const cql = buildCql({
+      until: this.until(),
+      availableOnly: this.availableOnly(),
     });
 
-    this.reports = sitereports;
-    console.log(this.reports);
-    this.calcHeader();
+    this.subscription = this.spot.query(buildFocusQuery(cql)).subscribe({
+      next: (reports) => this.siteReports.set(reports),
+      error: (err) => {
+        console.error(err);
+        this.running.set(false);
+        this.error.set(
+          'We’re having trouble connecting to our central services. Please try reloading the page. If the issue persists, check back in a few minutes.'
+        );
+      },
+      complete: () => this.running.set(false),
+    });
   }
 
-  sendQuery() {
-    this.queryService.clear();
-    this.siteCount = 0;
+  onDateChange(date: Date): void {
+    this.until.set(date);
+    this.runQuery();
+  }
 
-    let query!: Operation | Condition;
+  toggle(site: SiteReport): void {
+    this.expanded.update((current) => {
+      const next = new Set(current);
+      if (next.has(site.site)) next.delete(site.site);
+      else next.add(site.site);
+      return next;
+    });
+  }
 
-    if (this.checkedAvailable) {
-      query = new Operation('AND', [
-        new Condition('samplingDate', 'BETWEEN', '', {
-          min: new Date('2021-01-01'),
-          max: this.comparingDate,
-        }),
-        new Condition('sampleStatus', 'EQUALS', '', 'available', 'available'),
-      ]);
-    } else {
-      query = new Condition('samplingDate', 'BETWEEN', '', {
-        min: new Date('2021-01-01'),
-        max: this.comparingDate,
-      });
-    }
+  // Cell helpers shared by site and diagnosis rows.
+  counts(row: Row): Counts {
+    return row.kind === 'site' ? row.site : row.detail;
+  }
+  plasma = (c: Counts) => c.sampleCounts[SAMPLE_TYPE_COLUMNS.plasma] ?? 0;
+  pbmc = (c: Counts) => c.sampleCounts[SAMPLE_TYPE_COLUMNS.pbmc] ?? 0;
+  buffyCoat = (c: Counts) => c.sampleCounts[SAMPLE_TYPE_COLUMNS.buffyCoat] ?? 0;
+  other = (c: Counts) => otherCount(c.sampleCounts);
+  otherTypes = (c: Counts) =>
+    otherSampleTypes(c.sampleCounts)
+      .filter((t) => t.value > 0)
+      .sort((a, b) => b.value - a.value);
+  sampleTypeLabel = sampleTypeLabel;
 
-    this.queryService.create(query);
-    this.queryService.send().catch((err) => {
-      console.error(err);
-      confirm(
-        'We’re having trouble connecting to our central services. Please try reloading the page. If the issue persists, check back in a few minutes.'
+  private sorted(reports: SiteReport[]): SiteReport[] {
+    const { active, direction } = this.sort();
+    if (!active || !direction) return reports;
+
+    const value = (r: SiteReport): string | number => {
+      switch (active) {
+        case 'site':
+          return r.site;
+        case 'diagnosis':
+          return r.diagnosis;
+        case 'patient':
+          return r.patient;
+        case 'samples':
+          return r.samples;
+        case 'plasma':
+          return this.plasma(r);
+        case 'pbmc':
+          return this.pbmc(r);
+        case 'buffyCoat':
+          return this.buffyCoat(r);
+        default:
+          return this.other(r);
+      }
+    };
+    const factor = direction === 'asc' ? 1 : -1;
+    return [...reports].sort((a, b) => {
+      const va = value(a);
+      const vb = value(b);
+      return (
+        factor *
+        (typeof va === 'string'
+          ? va.localeCompare(vb as string)
+          : va - (vb as number))
       );
     });
-
-    this.filter = false;
-  }
-
-  runButton() {
-    this.filter = true;
-    this.sendQuery();
-  }
-
-  compareDates = false;
-
-  reports: SiteReport[] = [];
-
-  diagnosisSet: Set<string> = new Set();
-  diagnosis = 0;
-  patients = 0;
-  samples = 0;
-  plasma = 0;
-  pbmc = 0;
-  buffyCoat = 0;
-  other = 0;
-
-  addFilter(diagnossi: string[]) {
-    this.whitelistDiagnosis = diagnossi;
-    this.calcUpdate();
-  }
-
-  override ngOnInit(): void {
-    super.ngOnInit();
-    this.calcHeader();
-  }
-
-  calcHeader() {
-    this.patients = 0;
-    this.samples = 0;
-    this.plasma = 0;
-    this.pbmc = 0;
-    this.other = 0;
-    this.diagnosisSet.clear();
-
-    this.reports.forEach((element) => {
-      this.patients = this.patients + element.patient;
-      this.samples = this.samples + element.samples;
-
-      element.detail.forEach((detail) => {
-        this.diagnosisSet.add(detail.diagnosis);
-      });
-    });
-
-    const counts = this.aggregateSampleCounts(this.reports);
-    this.plasma = counts.plasma;
-    this.pbmc = counts.pbmc;
-    this.buffyCoat = counts.buffyCoat;
-    this.other = counts.other;
-
-    this.diagnosis = this.diagnosisSet.size;
-  }
-
-  toggleCompareData(compareDates: Date): void {
-    this.comparingDate = compareDates;
-    this.sendQuery();
-  }
-
-  comparingDate: Date = new Date();
-
-  visible = false;
-
-  showDialog() {
-    this.visible = true;
-  }
-
-  sortReportByDiagnosis(report: SiteReport[]): SiteReport[] {
-    report.forEach((element) => {
-      element.detail.sort((left, right) => (left > right ? 1 : -1));
-    });
-    return report;
-  }
-
-  getOtherCount(report: SiteReport): number {
-    const excludedTypes = [
-      'blood-plasma',
-      'peripheral-blood-cells-vital',
-      'buffy-coat',
-    ];
-
-    return Object.entries(report.sampleCounts)
-      .filter(([sampleType]) => !excludedTypes.includes(sampleType))
-      .reduce((total, [, count]) => total + count, 0);
-  }
-
-  aggregateSampleCounts(siteReports: SiteReport[]): AggregatedSampleCounts {
-    return siteReports.reduce(
-      (totals, siteReport) => {
-        // Iterate through each sample type in the site's sampleCounts
-        Object.entries(siteReport.sampleCounts).forEach(
-          ([sampleType, count]) => {
-            switch (sampleType) {
-              case 'blood-plasma':
-                totals.plasma += count;
-                break;
-              case 'peripheral-blood-cells-vital':
-                totals.pbmc += count;
-                break;
-              case 'buffy-coat':
-                totals.buffyCoat += count;
-                break;
-              default:
-                totals.other += count;
-                break;
-            }
-          }
-        );
-        return totals;
-      },
-      {
-        plasma: 0,
-        pbmc: 0,
-        buffyCoat: 0,
-        other: 0,
-      }
-    );
-  }
-
-  getOtherCountForDiagnosis(diagnosisDetail: DiagnosisDetail): number {
-    const excludedTypes = new Set([
-      'blood-plasma',
-      'peripheral-blood-cells-vital',
-      'buffy-coat',
-    ]);
-
-    return Object.entries(diagnosisDetail.sampleCounts).reduce(
-      (total, [sampleType, count]) => {
-        return excludedTypes.has(sampleType) ? total : total + count;
-      },
-      0
-    );
-  }
-
-  // In your component
-  getOtherSampleTypes(
-    sampleCounts: SampleCounts
-  ): Array<{ key: string; value: number }> {
-    const excludedTypes = new Set([
-      'blood-plasma',
-      'peripheral-blood-cells-vital',
-      'buffy-coat',
-    ]);
-
-    return Object.entries(sampleCounts)
-      .filter(([key]) => !excludedTypes.has(key))
-      .map(([key, value]) => ({ key, value }));
   }
 }
