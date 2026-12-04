@@ -22,7 +22,7 @@ interface BeamResult {
 /** Parsed FHIR MeasureReport per site, for every site that has answered so far. */
 export type SiteReports = Map<string, MeasureReport>;
 
-/** FHIR MeasureReport as returned by the exliquid-backend. Only `group` is relied upon. */
+/** FHIR MeasureReport as returned by Focus. Only `group` is relied upon. */
 export interface MeasureReport {
   group: unknown[];
   [key: string]: unknown;
@@ -41,18 +41,18 @@ export class SpotService {
   }
 
   /**
-   * Sends an EXLIQUID query (base64, see buildExliquidRequest) to all sites. Emits the collected
+   * Sends a Focus query (base64 envelope) to all sites. Emits the collected
    * MeasureReports every time a site answers and completes when all sites are
    * done. Unsubscribing cancels the request.
    */
-  query(query: string): Observable<SiteReports> {
+  query(focusQuery: string): Observable<SiteReports> {
     return new Observable<SiteReports>((subscriber) => {
       const controller = new AbortController();
       const collector = new ResultCollector(
         this.config.sites.length,
         subscriber
       );
-      this.run(query, collector, controller.signal).then(
+      this.run(focusQuery, collector, controller.signal).then(
         () => subscriber.complete(),
         (err) => {
           if (controller.signal.aborted) return;
@@ -68,7 +68,7 @@ export class SpotService {
   }
 
   private async run(
-    query: string,
+    focusQuery: string,
     collector: ResultCollector,
     signal: AbortSignal
   ): Promise<void> {
@@ -76,7 +76,7 @@ export class SpotService {
     await this.fetch(`${this.baseUrl}/beam`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, sites: this.config.sites, query: query }),
+      body: JSON.stringify({ id, sites: this.config.sites, query: focusQuery }),
       signal,
     });
 
@@ -151,7 +151,7 @@ class ResultCollector {
 }
 
 function parseReport(body: string): MeasureReport | undefined {
-  // The backend wraps the MeasureReport in base64. Errors come back as plain strings.
+  // Focus wraps the MeasureReport in base64. Errors come back as plain strings.
   try {
     const report = JSON.parse(fromBase64(body));
     return Array.isArray(report?.group) ? report : undefined;

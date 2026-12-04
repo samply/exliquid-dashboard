@@ -18,7 +18,7 @@ import {
 import { DiagnosisDetail, SiteReport } from '../../model/report';
 import { sampleTypeLabel } from '../../model/sample-types';
 import { SITES } from '../../model/sites';
-import { buildExliquidRequest } from '../../service/exliquid-query';
+import { buildCql, buildFocusQuery } from '../../service/exliquid-query';
 import { SiteReports, SpotService } from '../../service/spot.service';
 import { DateSelectorComponent } from '../date-selector/date-selector.component';
 import { DiagnosisFilterComponent } from '../diagnosis-filter/diagnosis-filter.component';
@@ -136,12 +136,12 @@ export class ExpandingResultTableComponent {
     this.running.set(true);
     this.hasQueried.set(true);
 
-    const request = buildExliquidRequest({
+    const cql = buildCql({
       until: this.until(),
       availableOnly: this.availableOnly(),
     });
 
-    this.subscription = this.spot.query(request).subscribe({
+    this.subscription = this.spot.query(buildFocusQuery(cql)).subscribe({
       next: (reports) => this.siteReports.set(reports),
       error: (err) => {
         console.error(err);
