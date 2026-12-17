@@ -1,4 +1,4 @@
-FROM node:lts as build
+FROM node:24 AS build
 WORKDIR /usr/src/app
 RUN sh -c '[ -z "$http_proxy" ] || ( npm config set proxy $http_proxy; npm config set https-proxy $http_proxy )'
 COPY package.json package-lock.json ./

@@ -19,6 +19,7 @@ jobs:
       # Pushed as ghcr.io/samply/exliquid-dashboard:main and :sha-<commit>.
       image-name: samply/exliquid-dashboard
       push-to: ghcr.io
+      build-platforms: linux/amd64
     secrets:
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
