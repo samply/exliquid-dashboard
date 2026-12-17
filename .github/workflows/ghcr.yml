@@ -1,0 +1,24 @@
+name: "Image on GHCR"
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  # push the image and delete old ones
+  packages: write
+  # upload the Trivy scan to the Security tab
+  security-events: write
+
+jobs:
+  build-and-push:
+    uses: samply/github-workflows/.github/workflows/docker-ci.yml@main
+    with:
+      # GHCR needs lowercase names, github.repository is samply/Exliquid-Dashboard.
+      # Pushed as ghcr.io/samply/exliquid-dashboard:main and :sha-<commit>.
+      image-name: samply/exliquid-dashboard
+      push-to: ghcr.io
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
