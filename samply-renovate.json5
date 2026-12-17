@@ -1,0 +1,10 @@
+{
+  $schema: 'https://raw.githubusercontent.com/samply/dependency-bump/main/samply-renovate.schema.json',
+  packageRules: [
+    {
+      // Angular 22 only supports TypeScript >=6.0 <6.1. Raise this together with Angular.
+      matchPackageNames: ['typescript'],
+      allowedVersions: '<6.1',
+    },
+  ],
+}

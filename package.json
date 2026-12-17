@@ -14,9 +14,7 @@
     "test": "ng test",
     "test:headless": "ng test --watch=false --coverage",
     "lint": "ng lint --fix",
-    "lint:check": "ng lint",
-    "lint:check-commits": "commitlint --from=origin/develop",
-    "prepare": "husky install"
+    "lint:check": "ng lint"
   },
   "dependencies": {
     "@angular/cdk": "^22.3.0",
@@ -34,13 +32,10 @@
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
-    "@commitlint/cli": "^17.6.5",
-    "@commitlint/config-conventional": "^17.6.5",
     "@eslint/js": "^10.0.1",
     "@vitest/coverage-v8": "^5.0.0",
     "angular-eslint": "22.8.0",
     "eslint": "^10.14.0",
-    "husky": "^8.0.3",
     "jsdom": "^31.0.0",
     "prettier": "^2.8.8",
     "typescript": "~6.0.2",
