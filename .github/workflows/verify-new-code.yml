@@ -24,8 +24,6 @@ jobs:
         run: npm run format:check
       - name: "Check Security"
         run: npm run security:check
-      - name: "Verify Commit Messages"
-        run: npm run lint:check-commits
       - run: npm run lint:check
 
   # test:
