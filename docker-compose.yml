@@ -44,7 +44,7 @@ services:
       - "traefik.http.routers.lens.middlewares=traefik-forward-auth"
 
   spot:
-    image: samply/rustyspot:0.2.5
+    image: samply/rustyspot:0.2.6
     environment:
       BEAM_PROXY_URL: http://beam-proxy:8081
       BEAM_APP_ID: focus.${LOCAL_BEAM_ID}.${BROKER_HOST}
