@@ -1,6 +1,6 @@
 {
   "name": "exliquid-dashboard",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "license": "SEE LICENSE IN LICENSE.md",
   "scripts": {
     "ng": "ng",
@@ -39,7 +39,7 @@
     "jsdom": "^31.0.0",
     "prettier": "^2.8.8",
     "typescript": "~6.0.2",
-    "typescript-eslint": "8.76.0",
+    "typescript-eslint": "8.77.0",
     "vitest": "^5.0.0"
   },
   "engines": {
