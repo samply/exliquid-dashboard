@@ -1,6 +1,6 @@
 {
   "name": "exliquid-dashboard",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "license": "SEE LICENSE IN LICENSE.md",
   "scripts": {
     "ng": "ng",
@@ -17,12 +17,12 @@
     "lint:check": "ng lint"
   },
   "dependencies": {
-    "@angular/cdk": "^22.3.0",
+    "@angular/cdk": "^22.3.5",
     "@angular/common": "^22.3.0",
     "@angular/compiler": "^22.3.0",
     "@angular/core": "^22.3.0",
     "@angular/forms": "^22.3.0",
-    "@angular/material": "^22.3.0",
+    "@angular/material": "^22.3.5",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
     "rxjs": "~7.8.0",
